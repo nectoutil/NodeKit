@@ -1,5 +1,11 @@
 # @necto-react/hooks
 
+## 2.27.0
+
+### Minor Changes
+
+- 4130dba: Added new useDocumentTitle and useUnmount hooks
+
 ## 2.26.1
 
 ### Patch Changes

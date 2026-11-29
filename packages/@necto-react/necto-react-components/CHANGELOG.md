@@ -1,5 +1,12 @@
 # @necto-react/components
 
+## 3.6.1
+
+### Patch Changes
+
+- Updated dependencies [4130dba]
+  - @necto-react/hooks@2.27.0
+
 ## 3.6.0
 
 ### Minor Changes
