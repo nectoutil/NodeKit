@@ -19,6 +19,7 @@ export * from './useFocusWithin';
 export * from './useGlobalListeners';
 export * from './useHover';
 export * from './useId';
+export * from './useUnmount';
 export * from './useKeyboard';
 export * from './useMounted';
 export * from './usePress';

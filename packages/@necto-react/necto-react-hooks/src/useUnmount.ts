@@ -1,0 +1,24 @@
+/**
+ * Copyright (c) Corinvo, LLC. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ */
+
+import { useEffect, useRef } from 'react';
+
+import type { RefObject } from 'react';
+
+export function useUnmount(fn: () => void): void {
+  const funcRef: RefObject<() => void> = useRef(fn);
+
+  funcRef.current = fn;
+
+  useEffect(
+    () => (): void => {
+      funcRef.current();
+    },
+    []
+  );
+}
