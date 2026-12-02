@@ -18,6 +18,8 @@ overrides:
   '@types/react-dom': 19.2.3
   csstype: 3.2.3
 
+pnpmfileChecksum: sha256-Lb6qp1dR+1yGWZEsfkkJTbYlsjt9bUbpTwJsWu2LthU=
+
 importers:
 
   .:
@@ -55,9 +57,6 @@ importers:
       dedent:
         specifier: ^1.7.2
         version: 1.7.2(babel-plugin-macros@3.1.0)
-      fast-glob:
-        specifier: ^3.3.3
-        version: 3.3.3
       markdownlint:
         specifier: ^0.41.0
         version: 0.41.0

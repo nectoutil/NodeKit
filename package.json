@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "pnpm --filter './packages/**' --parallel run dev",
     "changeset": "changeset",
-    "clean-publish": "node scripts/clean-publish.mjs",
     "test": "pnpm build && vp test run",
     "test:vitest": "vp test run",
     "test:watch": "vp test",
@@ -39,7 +38,6 @@
     "csstype": "3.2.3",
     "danger": "^13.0.8",
     "dedent": "^1.7.2",
-    "fast-glob": "^3.3.3",
     "markdownlint": "^0.41.0",
     "markdownlint-cli": "^0.48.0",
     "playwright": "^1.60.0",
