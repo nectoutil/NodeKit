@@ -1,6 +1,6 @@
 {
   "name": "@necto/idb",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Necto's IndexedDB library: promise-based primitives and a key-value store with change subscriptions.",
   "scripts": {
     "build": "vp pack",

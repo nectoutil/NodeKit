@@ -1,5 +1,15 @@
 # @necto/crypto
 
+## 1.0.3
+
+### Patch Changes
+
+- 3247be7: Remove build options that had no effect (`outDir: 'dist'` and `splitting: false`). The published output is unchanged.
+- 3247be7: Fix the package failing to load in browsers. `md5` reached Node's native hash through `require('node:crypto')`, which the bundler turned into an import of `node:module`. It now looks the module up at runtime with `process.getBuiltinModule` and falls back to the built-in implementation, so nothing Node-specific is imported.
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+  - @necto/math@1.1.0
+
 ## 1.0.2
 
 ### Patch Changes

@@ -1,5 +1,19 @@
 # necto-assert
 
+## 1.1.0
+
+### Minor Changes
+
+- 3247be7: `assert` takes an optional third argument: the error class to throw. It defaults to `AssertionError`; pass `RangeError`, `TypeError` or your own class when callers need to tell failures apart.
+
+  ```ts
+  assert(value >= 0, "Value must not be negative", RangeError);
+  ```
+
+### Patch Changes
+
+- 3247be7: Remove build options that had no effect (`outDir: 'dist'` and `splitting: false`). The published output is unchanged.
+
 ## 1.0.2
 
 ### Patch Changes

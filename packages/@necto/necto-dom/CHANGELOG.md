@@ -1,5 +1,43 @@
 # @necto/dom
 
+## 1.14.0
+
+### Minor Changes
+
+- 3247be7: Add three layout helpers, moved out of `@necto/popper` so other packages can use them:
+
+  - `getOffsetParent(element)`: the element an absolutely positioned element is placed relative to.
+  - `isContainingBlock(element)`: whether an element's CSS (`transform`, `filter`, `contain: paint` and so on) creates a containing block.
+  - `getScrollAncestors(element)`: the ancestors that can scroll or clip an element, followed by its window.
+
+### Patch Changes
+
+- 3247be7: `@necto/id`:
+
+  - Add the `Alphabet` presets (`Lowercase`, `Uppercase`, `Letters`, `Numeric`, `Alphanumeric`, `LowercaseAlphanumeric`, `UrlSafe`, `Hex`), built from the character sets in `@necto/constants`.
+  - `id()` takes its alphabet as a string as well as an array of characters.
+  - Generation is now unbiased: every character of the alphabet is equally likely.
+  - `id()` uses `floor` from `@necto/math`.
+  - Add coded errors: `NT0601` (length is not a positive integer) and `NT0602` (alphabet is empty or longer than 256 characters), with full messages in development and a link in production.
+  - Ship a development build under `dist/dev`, selected through the `development` export condition.
+
+  `@necto/dom`: style markers are generated with `id(7, Alphabet.LowercaseAlphanumeric)`.
+
+- 3247be7: Standardize internal identifiers on the `_necto:<package>-<thing>` format. Data attributes keep the `data-necto-*` form.
+
+  - `@necto-react/popper`: portal ids are now `_necto:popper-portal-<id>`, the shared root carries `data-necto-popper-portal-root`, and role ids use the `_necto:popper` prefix.
+  - `@necto-react/components`: the default portal root id is now `_necto:portal-root`.
+  - `@necto-react/hooks`: the press style tag id is now `_necto:pressable`.
+  - `@necto/dom`: the theme transition style id is now `_necto:theme-transition`, and injected style markers are `_necto:style-<id>`.
+  - `@necto/state`: state keys are now `_necto:state-<n>`.
+  - `@necto/cookie`, `@necto/idb`: broadcast channels are now `_necto:cookie` and `_necto:idb`. Tabs running an older version will not receive cross-tab updates from tabs on this version.
+
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+  - @necto/constants@2.2.0
+  - @necto/id@1.7.0
+  - @necto/strings@1.10.1
+
 ## 1.13.0
 
 ### Minor Changes

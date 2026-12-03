@@ -1,5 +1,11 @@
 # @necto/url
 
+## 1.0.3
+
+### Patch Changes
+
+- 3247be7: Remove build options that had no effect (`outDir: 'dist'` and `splitting: false`). The published output is unchanged.
+
 ## 1.0.2
 
 ### Patch Changes

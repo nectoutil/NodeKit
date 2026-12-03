@@ -1,5 +1,17 @@
 # @necto/image
 
+## 1.0.27
+
+### Patch Changes
+
+- 3247be7: Remove build options that had no effect (`outDir: 'dist'` and `splitting: false`). The published output is unchanged.
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+  - @necto/url@1.0.3
+  - @necto/dom@1.14.0
+
 ## 1.0.26
 
 ### Patch Changes

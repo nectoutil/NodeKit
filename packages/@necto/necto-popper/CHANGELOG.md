@@ -1,5 +1,52 @@
 # @necto/popper
 
+## 0.6.0
+
+### Minor Changes
+
+- 3247be7: Stop re-exporting other packages' code. `clamp`, `isNode`, `getOwnerWindow`, `getOwnerDocument` and `getContainmentRect` are no longer exported from `@necto/popper`. Import `clamp` from `@necto/math` and the rest from `@necto/dom`.
+
+### Patch Changes
+
+- 3247be7: Add coded errors (`NT0501`–`NT0506`) using `@necto/assert`, with full messages in development and a link in production:
+
+  - `NT0501` / `NT0502`: `computePosition` was given a reference or floating value that is not a DOM element.
+  - `NT0503`: the placement is not valid.
+  - `NT0504` / `NT0505`: `createMiddleware` was given no name or no function.
+  - `NT0506`: `offset` was given a value that is not a finite number.
+
+  The package now ships a development build under `dist/dev`, selected through the `development` export condition, alongside the production build.
+
+- 3247be7: Internal restructure with no API changes:
+
+  - Source files are flattened out of `core/` and `utils/`.
+  - The `types` folder now holds type declarations only; the placement and geometry functions moved to `src/placement.ts` and `src/geometry.ts`.
+  - The generic DOM helpers come from `@necto/dom`, and `clamp` is re-exported from `@necto/math` in place of a local copy.
+  - The package index uses star exports, with a barrel for the middlewares.
+
+- 3247be7: Fix positioning bugs that left floating elements over their reference or detached from it:
+
+  - `flip` measured the floating element at the origin instead of its computed position, so it never flipped. It now measures the real position and flips at most once per computation.
+  - `flip` and `shift` compared page coordinates against a viewport boundary, which reported false overflow on a scrolled page. Positions are now converted to viewport coordinates first.
+  - A placement reset now re-runs the whole middleware pipeline, so `offset` is kept after a flip instead of being dropped.
+  - `autoUpdate` now detects the reference moving within the viewport (layout shifts), not only scroll and resize.
+  - `autoPlacement` gave every candidate the same score, so it could not choose between them. It now measures each candidate where it would be placed, and prefers the current placement, then the opposite side, when several fit equally well.
+  - `hide` with the `escaped` strategy was inverted and measured the unpositioned element. It now reports a floating element that lies entirely outside the boundary.
+  - `size` mixed page and viewport coordinates and ignored the `boundary` option. Available width and height are now measured against the configured boundary, and are correct on a scrolled page.
+  - Middleware receive `middlewareData` from the middleware that ran before them.
+
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+  - @necto/assert@1.1.0
+  - @necto/constants@2.2.0
+  - @necto/math@1.1.0
+  - @necto/dom@1.14.0
+
 ## 0.5.15
 
 ### Patch Changes

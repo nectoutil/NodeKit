@@ -1,5 +1,12 @@
 # @necto/strings
 
+## 1.10.1
+
+### Patch Changes
+
+- Updated dependencies [3247be7]
+  - @necto/constants@2.2.0
+
 ## 1.10.0
 
 ### Minor Changes

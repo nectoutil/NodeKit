@@ -1,6 +1,6 @@
 {
   "name": "@necto/crypto",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "description": "Necto's cryptographic utilities.",
   "author": "Corinvo OSS Team",
