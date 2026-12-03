@@ -1,5 +1,16 @@
 # @necto-react/hooks
 
+## 2.28.0
+
+### Minor Changes
+
+- d8dcb6f: Added an `errorMessage` option to `useAriaProps`, which sets `aria-errormessage`.
+
+### Patch Changes
+
+- Updated dependencies [d8dcb6f]
+  - @necto-react/types@2.5.0
+
 ## 2.27.2
 
 ### Patch Changes
