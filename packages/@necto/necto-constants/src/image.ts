@@ -5,4 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-export { default as EXTENSIONS } from 'image-extensions';
+import imageExtensions from 'image-extensions';
+
+export const EXTENSIONS: string[] = imageExtensions;
