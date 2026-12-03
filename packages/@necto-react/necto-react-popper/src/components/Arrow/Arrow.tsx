@@ -9,7 +9,7 @@
 import { forwardRef } from 'react';
 import { Primitive } from '@necto-react/components';
 
-import { ARROW_NAME } from './constants';
+import { ARROW_NAME } from '../../constants';
 
 import type { Side } from '@necto/popper';
 import type { Ref, ReactElement } from 'react';
@@ -22,11 +22,11 @@ import type { ArrowProps } from './Arrow.types';
  */
 const ArrowFn = (props: ArrowProps, ref: Ref<HTMLDivElement>): ReactElement => {
   const {
+    arrowX,
+    arrowY,
     children,
     placement,
     className,
-    arrowX,
-    arrowY,
     width = 10,
     height = 5,
     ref: propRef,
@@ -35,7 +35,7 @@ const ArrowFn = (props: ArrowProps, ref: Ref<HTMLDivElement>): ReactElement => {
   } = props;
 
   const side = (placement?.split('-')[0] ?? 'top') as Side;
-  const isVertical = side === 'top' || side === 'bottom';
+  const isVertical: boolean = side === 'top' || side === 'bottom';
 
   return (
     <span

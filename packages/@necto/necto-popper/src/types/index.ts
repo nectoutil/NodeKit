@@ -8,17 +8,6 @@
 
 export type { Side, Alignment, Placement, Strategy } from './placement';
 
-export {
-  isSide,
-  isAlignment,
-  isPlacement,
-  getSide,
-  getAlignment,
-  getAxis,
-  getOppositeSide,
-  getOppositeAlignment
-} from './placement';
-
 export type {
   Coordinates,
   Dimensions,
@@ -31,8 +20,6 @@ export type {
   BoundaryOptions
 } from './geometry';
 
-export { resolvePadding, hasAnyOverflow, clamp } from './geometry';
-
 export type {
   MiddlewareState,
   MiddlewareResult,
@@ -40,12 +27,10 @@ export type {
   Middleware,
   MiddlewareFactory,
   MiddlewareOptions
-} from './middleware';
-
-export { createMiddleware } from './middleware';
+} from './create-middleware';
 
 export type { ComputePositionOptions, ComputePositionResult } from './options';
 
-export { DEFAULT_OPTIONS } from './options';
-
 export type { PositionProps } from './position';
+
+export type { AutoUpdateOptions } from './auto-update';

@@ -4,7 +4,7 @@
   "description": "Necto's library for providing positioning and popover utilities.",
   "scripts": {
     "test": "vitest",
-    "build": "vp pack --format esm,cjs --dts --minify --sourcemap",
+    "build": "vp pack",
     "test:coverage": "vitest run --coverage --passWithNoTests"
   },
   "repository": {
@@ -15,7 +15,10 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^22.19.20",
-    "@vitest/coverage-istanbul": "^4.1.10"
+    "@vitest/browser": "^4.1.10",
+    "@vitest/browser-playwright": "^4.1.10",
+    "@vitest/coverage-istanbul": "^4.1.10",
+    "playwright": "^1.60.0"
   },
   "files": [
     "dist",
@@ -27,14 +30,26 @@
   "module": "./dist/index.mjs",
   "exports": {
     ".": {
-      "types": "./dist/index.d.mts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "development": {
+        "types": "./dist/index.d.mts",
+        "import": "./dist/dev/index.mjs",
+        "require": "./dist/dev/index.cjs"
+      },
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "dependencies": {
+    "@necto/assert": "workspace:*",
     "@necto/constants": "workspace:*",
-    "@necto/types": "workspace:*",
-    "@necto/dom": "workspace:*"
+    "@necto/dom": "workspace:*",
+    "@necto/math": "workspace:*",
+    "@necto/types": "workspace:*"
   }
 }

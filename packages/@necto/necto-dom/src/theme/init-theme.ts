@@ -7,10 +7,6 @@
 
 import type { ThemeConfig, ThemeSnapshot, ResolvedTheme } from '../types';
 
-/**
- * Initializes the theme before first paint and installs the browser runtime.
- * It is serialized into an inline script, so keep it self-contained.
- */
 export function initTheme(config: ThemeConfig): void {
   const root: HTMLElement = document.documentElement;
   const necto = (window._necto = window._necto ?? {});
@@ -32,9 +28,10 @@ export function initTheme(config: ThemeConfig): void {
   }
 
   function applyToDocument(theme: string): void {
-    const resolved = config.forcedTheme || resolveTheme(theme);
-    const applied = (config.value && config.value[resolved]) || resolved;
-    const attrs = typeof config.attribute === 'string' ? [config.attribute] : config.attribute;
+    const resolved: string = config.forcedTheme || resolveTheme(theme);
+    const applied: string = (config.value && config.value[resolved]) || resolved;
+    const attrs: string[] =
+      typeof config.attribute === 'string' ? [config.attribute] : config.attribute;
 
     for (const attr of attrs) {
       if (attr === 'class') {
@@ -107,7 +104,6 @@ export function initTheme(config: ThemeConfig): void {
   }
 
   window.addEventListener('storage', (event: StorageEvent): void => {
-    // A null key means the whole store was cleared, so re-resolve either way.
     if (event.key === config.storageKey || event.key === null) {
       applyToDocument(readStoredTheme());
       notify();

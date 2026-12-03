@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { getOwnerWindow } from './owner';
+
 let supportsPreventScrollCached: boolean | null = null;
 
 /** Detects if the browser supports the preventScroll option in focus() */
@@ -21,9 +23,7 @@ export function supportsPreventScroll(): boolean {
             return true;
           }
         });
-      } catch {
-        // Ignore
-      }
+      } catch {}
     }
   }
 
@@ -57,14 +57,32 @@ export function scrollIntoView(
   if (isAbove || isBelow) {
     let scrollTop: number = scrollContainer.scrollTop;
 
-    if (block === 'start' || (block === 'nearest' && isAbove)) {
-      scrollTop = scrollContainer.scrollTop + (elementRect.top - containerRect.top);
-    } else if (block === 'end' || (block === 'nearest' && isBelow)) {
-      scrollTop = scrollContainer.scrollTop + (elementRect.bottom - containerRect.bottom);
-    } else if (block === 'center') {
-      const containerCenter: number = containerRect.top + containerRect.height / 2;
-      const elementCenter: number = elementRect.top + elementRect.height / 2;
-      scrollTop = scrollContainer.scrollTop + (elementCenter - containerCenter);
+    switch (block) {
+      case 'start':
+        scrollTop += elementRect.top - containerRect.top;
+        break;
+
+      case 'end':
+        scrollTop += elementRect.bottom - containerRect.bottom;
+        break;
+
+      case 'center': {
+        const containerCenter: number = containerRect.top + containerRect.height / 2;
+        const elementCenter: number = elementRect.top + elementRect.height / 2;
+
+        scrollTop += elementCenter - containerCenter;
+
+        break;
+      }
+
+      case 'nearest':
+        if (isAbove) {
+          scrollTop += elementRect.top - containerRect.top;
+        } else if (isBelow) {
+          scrollTop += elementRect.bottom - containerRect.bottom;
+        }
+
+        break;
     }
 
     scrollContainer.scrollTop = scrollTop;
@@ -74,16 +92,64 @@ export function scrollIntoView(
   if (isLeft || isRight) {
     let scrollLeft: number = scrollContainer.scrollLeft;
 
-    if (inline === 'start' || (inline === 'nearest' && isLeft)) {
-      scrollLeft = scrollContainer.scrollLeft + (elementRect.left - containerRect.left);
-    } else if (inline === 'end' || (inline === 'nearest' && isRight)) {
-      scrollLeft = scrollContainer.scrollLeft + (elementRect.right - containerRect.right);
-    } else if (inline === 'center') {
-      const containerCenter: number = containerRect.left + containerRect.width / 2;
-      const elementCenter: number = elementRect.left + elementRect.width / 2;
-      scrollLeft = scrollContainer.scrollLeft + (elementCenter - containerCenter);
+    switch (inline) {
+      case 'start':
+        scrollLeft += elementRect.left - containerRect.left;
+        break;
+
+      case 'end':
+        scrollLeft += elementRect.right - containerRect.right;
+        break;
+
+      case 'center': {
+        const containerCenter: number = containerRect.left + containerRect.width / 2;
+        const elementCenter: number = elementRect.left + elementRect.width / 2;
+
+        scrollLeft += elementCenter - containerCenter;
+
+        break;
+      }
+
+      case 'nearest':
+        if (isLeft) {
+          scrollLeft += elementRect.left - containerRect.left;
+        } else if (isRight) {
+          scrollLeft += elementRect.right - containerRect.right;
+        }
+
+        break;
     }
 
     scrollContainer.scrollLeft = scrollLeft;
   }
+}
+
+/**
+ * Lists the ancestors of an element that can scroll or clip it, nearest first,
+ * followed by the element's window.
+ *
+ * @param element - The element whose ancestors to collect.
+ * @returns The scrollable ancestors and the owner window.
+ */
+export function getScrollAncestors(element: Element): Array<Element | Window> {
+  const ancestors: Array<Element | Window> = [];
+  const ownerWindow: Window & typeof globalThis = getOwnerWindow(element);
+
+  let current: Element | null = element.parentElement;
+
+  while (current) {
+    const { overflow, overflowX, overflowY } = ownerWindow.getComputedStyle(current);
+
+    if (/auto|scroll|overlay|hidden/.test(overflow + overflowY + overflowX)) {
+      ancestors.push(current);
+    }
+
+    current = current.parentElement;
+  }
+
+  if (ownerWindow) {
+    ancestors.push(ownerWindow);
+  }
+
+  return ancestors;
 }

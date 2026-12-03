@@ -171,3 +171,6 @@ packages/@necto-react/necto-react-components/test-results/
 packages/@necto-react/necto-react-components/playwright-report/
 packages/@necto-react/necto-react-components/playwright/.cache/
 packages/@necto-react/necto-react-components/storybook-static/
+
+# Test reports
+test-report.junit.xml

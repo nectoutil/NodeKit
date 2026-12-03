@@ -5,10 +5,10 @@ on:
     secrets:
       CODECOV_TOKEN:
         required: false
-        description: 'Codecov token (used by the Coverage workflow). Optional.'
+        description: 'Codecov token, used by the Coverage workflow.'
     outputs:
       artifact-name:
-        description: 'Name of the uploaded dist artifact (unique per commit SHA).'
+        description: 'Name of the uploaded dist artifact.'
         value: ${{ jobs.build.outputs.artifact-name }}
 
 env:
@@ -51,5 +51,5 @@ jobs:
           overwrite: true
           retention-days: 7
           compression-level: 6
-          path: packages/**/dist
+          path: packages/*/*/dist
           if-no-files-found: error

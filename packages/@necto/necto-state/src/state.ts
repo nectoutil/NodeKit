@@ -45,7 +45,7 @@ export function state<Value, Args extends unknown[], Result>(
   read?: Value | Read<Value, (...args: Args) => unknown>,
   write?: Write<Args, Result>
 ) {
-  const key: string = `necto-state${keyCount++}`;
+  const key: string = `_necto:state-${keyCount++}`;
 
   const config = {
     toString() {

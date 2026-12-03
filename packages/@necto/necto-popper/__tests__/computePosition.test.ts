@@ -6,11 +6,11 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { computePosition } from '../src/core/computePosition';
-import { createMiddleware } from '../src/types';
+import { computePosition } from '../src/compute-position';
+import { createMiddleware } from '../src/create-middleware';
 
 // Mock getElementRects to return controlled values
-vi.mock('../src/core/getElementRects', () => ({
+vi.mock('../src/get-element-rects', () => ({
   getElementRects: () => ({
     reference: { x: 200, y: 300, width: 100, height: 40 },
     floating: { x: 0, y: 0, width: 80, height: 30 }
@@ -87,6 +87,52 @@ describe('computePosition', () => {
     expect(result.y).toBe(270);
   });
 
+  it('should re-run earlier middleware after a reset', async () => {
+    const nudge = createMiddleware('nudge', (state) => ({
+      y: state.placement === 'top' ? state.y - 10 : state.y + 10
+    }));
+    const flipToTop = createMiddleware('flipToTop', (state) => {
+      if (state.placement === 'bottom') {
+        return { placement: 'top' as const, reset: true };
+      }
+      return {};
+    });
+
+    const result = await computePosition(reference, floating, {
+      placement: 'bottom',
+      middleware: [nudge, flipToTop]
+    });
+
+    // The nudge is applied again for the new placement instead of being lost.
+    expect(result.placement).toBe('top');
+    expect(result.y).toBe(260);
+  });
+
+  it('should let a middleware reset only once', async () => {
+    let calls = 0;
+    const alwaysReset = createMiddleware('alwaysReset', () => {
+      calls += 1;
+      return { reset: true };
+    });
+
+    await computePosition(reference, floating, { middleware: [alwaysReset] });
+
+    expect(calls).toBe(2);
+  });
+
+  it('should pass earlier middleware data to later middleware', async () => {
+    let seen: unknown;
+    const first = createMiddleware('first', () => ({ data: { a: 1 } }));
+    const second = createMiddleware('second', (state) => {
+      seen = state.middlewareData?.first;
+      return {};
+    });
+
+    await computePosition(reference, floating, { middleware: [first, second] });
+
+    expect(seen).toEqual({ a: 1 });
+  });
+
   it('should accumulate middleware data', async () => {
     const mw1 = createMiddleware('first', () => ({
       data: { a: 1 }
@@ -141,5 +187,35 @@ describe('computePosition', () => {
     });
     expect(result.x).toBe(210);
     expect(result.y).toBe(340);
+  });
+
+  it('NT0501: should throw when the reference is not a DOM element', async () => {
+    await expect(computePosition(null as unknown as Element, floating)).rejects.toThrow(
+      '[necto.popper] NT0501: computePosition requires a DOM element as the reference, received null.'
+    );
+  });
+
+  it('NT0502: should throw when the floating element is not a DOM element', async () => {
+    await expect(computePosition(reference, {} as unknown as HTMLElement)).rejects.toThrow(
+      '[necto.popper] NT0502: computePosition requires a DOM element as the floating element, received object.'
+    );
+  });
+
+  it('NT0503: should throw for an invalid placement', async () => {
+    await expect(
+      computePosition(reference, floating, { placement: 'middle' as unknown as 'top' })
+    ).rejects.toThrow('[necto.popper] NT0503: "middle" is not a valid placement.');
+  });
+
+  it('NT0504: should throw when a middleware has no name', () => {
+    expect(() => createMiddleware('', () => ({}))).toThrow(
+      '[necto.popper] NT0504: createMiddleware requires a non-empty string name, received an empty string.'
+    );
+  });
+
+  it('NT0505: should throw when a middleware has no function', () => {
+    expect(() => createMiddleware('broken', undefined as unknown as () => object)).toThrow(
+      '[necto.popper] NT0505: createMiddleware requires a function for "broken", received undefined.'
+    );
   });
 });

@@ -8,7 +8,7 @@
 
 import { useState, useEffect, useId } from 'react';
 
-import { PORTAL_ROOT_ID } from './constants';
+import { PORTAL_ROOT_ID } from '../../constants';
 
 import type { UsePopperPortalReturn, UsePopperPortalOptions } from './usePopperPortal.types';
 
@@ -23,7 +23,7 @@ export function usePopperPortal(options: UsePopperPortalOptions = {}): UsePopper
   const { id, enabled = true, root } = options;
 
   const uniqueId: string = useId();
-  const portalId: string = id ?? `necto-portal-${uniqueId}`;
+  const portalId: string = id ?? `_necto:popper-portal-${uniqueId}`;
 
   const [portalNode, setPortalNode] = useState<HTMLElement | null>(null);
 
@@ -38,7 +38,7 @@ export function usePopperPortal(options: UsePopperPortalOptions = {}): UsePopper
     if (!portalRoot) {
       portalRoot = document.createElement('div');
       portalRoot.id = PORTAL_ROOT_ID;
-      portalRoot.setAttribute('data-necto-portal', '');
+      portalRoot.setAttribute('data-necto-popper-portal-root', '');
       document.body.appendChild(portalRoot);
     }
 

@@ -3,12 +3,15 @@
   "version": "1.0.2",
   "description": "URL parsing and validation utilities",
   "scripts": {
-    "build": "vp pack --format esm,cjs --dts --minify --sourcemap"
+    "build": "vp pack --format esm,cjs --dts --minify --sourcemap",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage --passWithNoTests"
   },
   "author": "Corinvo OSS Team",
   "license": "MIT",
   "devDependencies": {
-    "@types/node": "^22.19.20"
+    "@types/node": "^22.19.20",
+    "@vitest/coverage-istanbul": "^4.1.10"
   },
   "files": [
     "dist",

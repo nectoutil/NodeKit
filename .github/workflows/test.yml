@@ -52,21 +52,36 @@ jobs:
           name: ${{ needs.build.outputs.artifact-name }}
           path: packages
 
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
       - name: Cache Playwright browsers
+        id: playwright-cache
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps
 
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps
+
       - name: Run tests
-        run: pnpm exec vp test run --reporter=default --reporter=junit --outputFile=test-report.junit.xml
+        if: github.event_name == 'merge_group'
+        run: pnpm exec vp test run
 
       - name: Run tests with coverage
         if: github.event_name != 'merge_group'
-        run: pnpm test:coverage
+        run: >-
+          pnpm test:coverage
+          --reporter=default
+          --reporter=junit
+          --outputFile.junit=test-report.junit.xml
 
       - name: Fix lcov paths
         if: github.event_name != 'merge_group'
@@ -81,7 +96,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: test-report.junit.xml
+          path: packages/*/*/test-report.junit.xml
           if-no-files-found: error
           retention-days: 1
 
@@ -90,6 +105,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-lcov
-          path: packages/**/coverage/lcov.info
+          path: packages/*/*/coverage/lcov.info
           if-no-files-found: error
           retention-days: 1

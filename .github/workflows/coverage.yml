@@ -58,7 +58,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: test-results
-          path: .
+          path: test-results
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -66,8 +66,7 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           report_type: test_results
-          files: test-report.junit.xml
-          disable_search: true
+          directory: test-results
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
 

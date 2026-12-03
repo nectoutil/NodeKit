@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { computeCoords } from '../src/utils/getPlacementCoords';
+import { computeCoords } from '../src/compute-coords';
 import type { ElementRects } from '../src/types';
 
 // Reference: 100x40 at (200, 300)

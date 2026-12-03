@@ -15,7 +15,7 @@ import {
   getAxis,
   getOppositeSide,
   getOppositeAlignment
-} from '../src/types/placement';
+} from '../src/placement';
 
 describe('placement utilities', () => {
   describe('isSide', () => {

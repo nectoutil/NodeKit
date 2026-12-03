@@ -10,16 +10,14 @@ import { shift } from '../src/middlewares/shift';
 import type { MiddlewareState } from '../src/types';
 
 // Mock @necto/dom to control boundary detection
-vi.mock('@necto/dom', () => ({
+vi.mock('@necto/dom', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@necto/dom')>()),
   getContainmentRect: () => ({
     top: 0,
     right: 800,
     bottom: 600,
     left: 0
-  }),
-  isNode: () => true,
-  getOwnerWindow: () => window,
-  getOwnerDocument: () => document
+  })
 }));
 
 function makeState(overrides: Partial<MiddlewareState> = {}): MiddlewareState {

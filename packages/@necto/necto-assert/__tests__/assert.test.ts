@@ -71,4 +71,29 @@ describe('assert', () => {
   it('should include the provided message on failure', () => {
     expect(() => assert(false, 'must be true')).toThrow('must be true');
   });
+
+  it('should throw the given error type when one is passed', () => {
+    expect(() => assert(false, 'out of range', RangeError)).toThrow(RangeError);
+    expect(() => assert(false, 'wrong type', TypeError)).toThrow(TypeError);
+    expect(() => assert(false, 'out of range', RangeError)).toThrow('out of range');
+  });
+
+  it('should not throw an AssertionError when another type is passed', () => {
+    try {
+      assert(false, 'out of range', RangeError);
+    } catch (error) {
+      expect(error).toBeInstanceOf(RangeError);
+      expect(error).not.toBeInstanceOf(AssertionError);
+    }
+  });
+
+  it('should accept a custom error class', () => {
+    class ValidationError extends Error {}
+
+    expect(() => assert(false, 'invalid', ValidationError)).toThrow(ValidationError);
+  });
+
+  it('should not throw the given error type for truthy values', () => {
+    expect(() => assert(true, 'unused', RangeError)).not.toThrow();
+  });
 });

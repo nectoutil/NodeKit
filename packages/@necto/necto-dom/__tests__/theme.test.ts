@@ -159,13 +159,13 @@ describe('runtime accessors', () => {
 
     setTheme('dark');
 
-    const style = document.getElementById('necto-theme-transition');
+    const style = document.getElementById('_necto:theme-transition');
     expect(style).not.toBeNull();
     expect(style?.textContent).toContain('transition:none');
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
     vi.runAllTimers();
-    expect(document.getElementById('necto-theme-transition')).toBeNull();
+    expect(document.getElementById('_necto:theme-transition')).toBeNull();
     vi.useRealTimers();
   });
 
@@ -176,6 +176,6 @@ describe('runtime accessors', () => {
 
     setTheme('dark');
 
-    expect(document.getElementById('necto-theme-transition')).toBeNull();
+    expect(document.getElementById('_necto:theme-transition')).toBeNull();
   });
 });

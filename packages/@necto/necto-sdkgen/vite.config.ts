@@ -12,6 +12,13 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
-    environment: 'node'
+    environment: 'node',
+    coverage: {
+      provider: 'istanbul',
+      reporter: ['lcov', 'text'],
+      include: ['src/**/*.{ts,tsx}'],
+      // src/errors/config.ts is unfinished and does not parse yet.
+      exclude: ['node_modules', 'dist', 'src/errors/config.ts']
+    }
   }
 });

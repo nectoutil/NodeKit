@@ -17,7 +17,7 @@ describe('useStyleInjection', () => {
   beforeEach(() => {
     // Remove any injected style tags between tests
     document.querySelectorAll('style[id^="test-"]').forEach((el) => el.remove());
-    document.querySelectorAll('style[id="necto-pressable"]').forEach((el) => el.remove());
+    document.querySelectorAll('style[id="_necto:pressable"]').forEach((el) => el.remove());
   });
 
   it('injects a style tag into document head with the given id', () => {

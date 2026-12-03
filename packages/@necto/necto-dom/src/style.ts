@@ -5,46 +5,54 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { id, Alphabet } from '@necto/id';
+
 import { getOwnerDocument } from './owner';
 
 import type { InjectStyleOptions, StyleEntry, StyleMap } from './types/style';
 
-const STYLE_ATTRIBUTE: string = 'data-style-id';
 const WINDOW_STYLES_MAP: WeakMap<Window, StyleMap> = new WeakMap();
 
 export function injectStyle(css: string, options: InjectStyleOptions = {}): () => void {
   const {
-    id,
+    id: styleId,
     insertionPoint,
     window: targetWindow = typeof window !== 'undefined' ? window : null
   } = options;
 
-  if (!targetWindow || !css) return (): void => {};
+  if (!targetWindow || !css) {
+    return (): void => {};
+  }
 
-  let styleMap = WINDOW_STYLES_MAP.get(targetWindow);
+  let styleMap: StyleMap | undefined = WINDOW_STYLES_MAP.get(targetWindow);
 
   if (!styleMap) {
     styleMap = new Map();
     WINDOW_STYLES_MAP.set(targetWindow, styleMap);
   }
 
-  const key = `${id ?? 'necto'}:${css}`;
-  let entry = styleMap.get(key);
+  const key = `${styleId ?? 'necto'}:${css}`;
+  let entry: StyleEntry | undefined = styleMap.get(key);
 
   if (!entry) {
-    const doc = insertionPoint
+    const doc: Document | null = insertionPoint
       ? getOwnerDocument(insertionPoint)
       : typeof document !== 'undefined'
         ? document
         : null;
 
-    if (!doc) return (): void => {};
+    if (!doc) {
+      return (): void => {};
+    }
 
-    const style = doc.createElement('style');
+    const style: HTMLStyleElement = doc.createElement('style');
+
     style.setAttribute('type', 'text/css');
-    style.setAttribute(STYLE_ATTRIBUTE, `necto-<:${Math.random().toString(36).slice(2, 9)}:>`);
+    style.setAttribute('data-style-id', `_necto:style-${id(7, Alphabet.LowercaseAlphanumeric)}`);
 
-    if (id) style.id = id;
+    if (styleId) {
+      style.id = styleId;
+    }
 
     style.textContent = css;
 
@@ -62,7 +70,7 @@ export function injectStyle(css: string, options: InjectStyleOptions = {}): () =
   }
 
   return (): void => {
-    const currentEntry = styleMap.get(key);
+    const currentEntry: StyleEntry | undefined = styleMap.get(key);
 
     if (currentEntry?.element) {
       currentEntry.count--;

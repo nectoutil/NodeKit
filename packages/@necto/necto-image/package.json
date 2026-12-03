@@ -3,7 +3,9 @@
   "version": "1.0.26",
   "description": "Framework-agnostic image transformation utilities for CDN providers",
   "scripts": {
-    "build": "vp pack --format esm,cjs --dts --minify --sourcemap"
+    "build": "vp pack --format esm,cjs --dts --minify --sourcemap",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage --passWithNoTests"
   },
   "author": "Corinvo OSS Team",
   "license": "MIT",
@@ -17,7 +19,8 @@
     "@necto/url": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.19.20"
+    "@types/node": "^22.19.20",
+    "@vitest/coverage-istanbul": "^4.1.10"
   },
   "files": [
     "dist",

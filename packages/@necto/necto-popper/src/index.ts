@@ -6,36 +6,17 @@
  *
  */
 
+export * from './geometry';
+export * from './placement';
+export * from './auto-update';
+export * from './middlewares';
+export * from './compute-coords';
+export * from './detect-overflow';
+export * from './compute-position';
+export * from './create-middleware';
+
+// These modules also hold internals, so their public parts are named.
+export { DEFAULT_OPTIONS } from './constants';
+export { getElementRects } from './get-element-rects';
+
 export type * from './types';
-export * from './types';
-
-export { computePosition } from './core/computePosition';
-export { getElementRects } from './core/getElementRects';
-
-export { offset } from './middlewares/offset';
-export type { OffsetOptions } from './middlewares/offset';
-
-export { flip } from './middlewares/flip';
-export type { FlipOptions } from './middlewares/flip';
-
-export { shift } from './middlewares/shift';
-export type { ShiftOptions } from './middlewares/shift';
-
-export { arrow } from './middlewares/arrow';
-export type { ArrowOptions } from './middlewares/arrow';
-
-export { size } from './middlewares/size';
-export type { SizeOptions } from './middlewares/size';
-
-export { autoPlacement } from './middlewares/autoPlacement';
-export type { AutoPlacementOptions } from './middlewares/autoPlacement';
-
-export { hide } from './middlewares/hide';
-export type { HideOptions } from './middlewares/hide';
-
-export { computeCoords } from './utils/getPlacementCoords';
-export { detectOverflow, hasOverflow } from './utils/detectOverflow';
-export { autoUpdate } from './utils/autoUpdate';
-export type { AutoUpdateOptions } from './utils/autoUpdate';
-
-export { getContainmentRect, isNode, getOwnerWindow, getOwnerDocument } from '@necto/dom';

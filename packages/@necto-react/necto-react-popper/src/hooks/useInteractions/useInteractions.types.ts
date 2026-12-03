@@ -6,7 +6,8 @@
  *
  */
 
-import type { ElementProps } from '../types';
+/** A bag of props to spread onto an element. */
+export type ElementProps = Record<string, unknown>;
 
 export interface InteractionReturn {
   reference: ElementProps;

@@ -7,7 +7,7 @@
  */
 
 import type { Placement, Strategy } from './placement';
-import type { Middleware } from './middleware';
+import type { Middleware } from './create-middleware';
 
 export interface ComputePositionOptions {
   /**
@@ -36,8 +36,3 @@ export interface ComputePositionResult {
   strategy: Strategy;
   middlewareData?: Record<string, unknown>;
 }
-
-export const DEFAULT_OPTIONS: Required<Omit<ComputePositionOptions, 'middleware'>> = {
-  placement: 'bottom',
-  strategy: 'absolute'
-};

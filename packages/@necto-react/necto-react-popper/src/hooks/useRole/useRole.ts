@@ -19,7 +19,7 @@ import type { UseRoleOptions, UseRoleReturn } from './useRole.types';
 export function useRole(options: UseRoleOptions): UseRoleReturn {
   const { open, enabled = true, role = 'dialog' } = options;
 
-  const nectoId: string = useId({ prefix: 'necto-popper' });
+  const nectoId: string = useId({ prefix: '_necto:popper' });
   const reference = useMemo(() => {
     if (!enabled) return {};
 

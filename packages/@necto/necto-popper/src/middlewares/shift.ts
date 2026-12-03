@@ -6,10 +6,13 @@
  *
  */
 
-import { detectOverflow } from '../utils/detectOverflow';
-import { createMiddleware } from '../types';
+import { min } from '@necto/math';
 
-import type { Middleware, BoundaryOptions } from '../types';
+import { detectOverflow } from '../detect-overflow';
+import { createMiddleware } from '../create-middleware';
+import { getFloatingViewportRect } from '../get-element-rects';
+
+import type { Middleware, BoundaryOptions, OverflowData } from '../types';
 
 export interface ShiftOptions extends BoundaryOptions {
   /**
@@ -31,35 +34,30 @@ export interface ShiftOptions extends BoundaryOptions {
  */
 export function shift(options: ShiftOptions = {}): Middleware {
   return createMiddleware('shift', (state) => {
-    const { x, y, rects } = state;
+    const { x, y } = state;
     const { maxShift, axis = 'both' } = options;
-    const floatingRect = rects.floating;
 
-    const overflow = detectOverflow(
-      { ...floatingRect, x, y },
-      { boundary: options.boundary, padding: options.padding }
-    );
+    const overflow: OverflowData = detectOverflow(getFloatingViewportRect(state), {
+      boundary: options.boundary,
+      padding: options.padding
+    });
 
-    let newX = x;
-    let newY = y;
+    let newX: number = x;
+    let newY: number = y;
 
     if (axis === 'x' || axis === 'both') {
       if (overflow.left > 0) {
-        const shiftAmount = Math.min(overflow.left, maxShift ?? overflow.left);
-        newX += shiftAmount;
+        newX += min(overflow.left, maxShift ?? overflow.left);
       } else if (overflow.right > 0) {
-        const shiftAmount = Math.min(overflow.right, maxShift ?? overflow.right);
-        newX -= shiftAmount;
+        newX -= min(overflow.right, maxShift ?? overflow.right);
       }
     }
 
     if (axis === 'y' || axis === 'both') {
       if (overflow.top > 0) {
-        const shiftAmount = Math.min(overflow.top, maxShift ?? overflow.top);
-        newY += shiftAmount;
+        newY += min(overflow.top, maxShift ?? overflow.top);
       } else if (overflow.bottom > 0) {
-        const shiftAmount = Math.min(overflow.bottom, maxShift ?? overflow.bottom);
-        newY -= shiftAmount;
+        newY -= min(overflow.bottom, maxShift ?? overflow.bottom);
       }
     }
 
@@ -68,7 +66,10 @@ export function shift(options: ShiftOptions = {}): Middleware {
         x: newX,
         y: newY,
         data: {
-          shifted: { x: newX - x, y: newY - y }
+          shifted: {
+            x: newX - x,
+            y: newY - y
+          }
         }
       };
     }

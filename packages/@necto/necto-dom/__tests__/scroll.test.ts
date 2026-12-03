@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { supportsPreventScroll, scrollIntoView } from '../src/scroll';
+import { supportsPreventScroll, scrollIntoView, getScrollAncestors } from '../src/scroll';
 
 describe('supportsPreventScroll', () => {
   it('returns a boolean in browser environment', () => {
@@ -137,5 +137,46 @@ describe('scrollIntoView', () => {
 
     // containerCenter=100, elementCenter=330 → 0 + (330 - 100) = 230
     expect(container.scrollLeft).toBe(230);
+  });
+});
+
+describe('getScrollAncestors', () => {
+  function tree(): { outer: HTMLElement; middle: HTMLElement; target: HTMLElement } {
+    const outer = document.createElement('div');
+    const middle = document.createElement('div');
+    const target = document.createElement('div');
+
+    outer.appendChild(middle);
+    middle.appendChild(target);
+    document.body.appendChild(outer);
+
+    return { outer, middle, target };
+  }
+
+  it('returns only the window when no ancestor scrolls', () => {
+    const { target, outer } = tree();
+
+    expect(getScrollAncestors(target)).toEqual([window]);
+
+    outer.remove();
+  });
+
+  it('lists scrolling and clipping ancestors nearest first, then the window', () => {
+    const { target, middle, outer } = tree();
+    outer.style.overflow = 'auto';
+    middle.style.overflowY = 'hidden';
+
+    expect(getScrollAncestors(target)).toEqual([middle, outer, window]);
+
+    outer.remove();
+  });
+
+  it('does not include the element itself', () => {
+    const { target, outer } = tree();
+    target.style.overflow = 'scroll';
+
+    expect(getScrollAncestors(target)).toEqual([window]);
+
+    outer.remove();
   });
 });

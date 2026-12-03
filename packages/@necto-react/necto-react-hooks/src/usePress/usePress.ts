@@ -61,7 +61,7 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
   } = props;
 
   useStyleInjection({
-    id: 'necto-pressable',
+    id: '_necto:pressable',
     css: [
       '@layer {',
       '  [data-necto-pressable] {',

@@ -6,19 +6,22 @@
  *
  */
 
-/**
- * Percentage type definition
- */
-export type Percentage = number & { readonly __brand: 'Percentage' };
+import { assert } from '@necto/assert';
+
+import type { Percentage } from './types';
 
 /**
  * Creates a Percentage from a decimal value (0-1)
  * @throws {RangeError} if value is outside 0-1 range
  */
 export function percentage(value: number): Percentage {
-  if (!Number.isFinite(value) || value < 0 || value > 1) {
-    throw new RangeError(`Percentage must be between 0 and 1, got ${value}`);
-  }
+  assert(
+    Number.isFinite(value) && value >= 0 && value <= 1,
+    __DEV__
+      ? `[necto.math] NT0701: percentage requires a value between 0 and 1, received ${String(value)}.`
+      : '[necto.math] NT0701: https://necto.dev/errors/NT0701',
+    RangeError
+  );
 
   return value as Percentage;
 }

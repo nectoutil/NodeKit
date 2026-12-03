@@ -6,6 +6,8 @@
  *
  */
 
+import { floor } from '@necto/math';
+
 import { T, SHIFTS } from './constants';
 import { rotl, toBytes } from './utils';
 
@@ -21,7 +23,7 @@ function pad(bytes: Uint8Array): Uint8Array {
   const view = new DataView(buffer.buffer);
   const bitLength = messageLength * 8;
   view.setUint32(messageLength + paddingLength, bitLength >>> 0, true);
-  view.setUint32(messageLength + paddingLength + 4, Math.floor(bitLength / 0x100000000), true);
+  view.setUint32(messageLength + paddingLength + 4, floor(bitLength / 0x100000000), true);
 
   return buffer;
 }

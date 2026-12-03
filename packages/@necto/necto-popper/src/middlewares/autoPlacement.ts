@@ -6,10 +6,23 @@
  *
  */
 
-import { detectOverflow } from '../utils/detectOverflow';
-import { createMiddleware, getSide, getAlignment } from '../types';
+import { max } from '@necto/math';
 
-import type { Middleware, Placement, Side, Alignment, BoundaryOptions } from '../types';
+import { computeCoords } from '../compute-coords';
+import { detectOverflow } from '../detect-overflow';
+import { createMiddleware } from '../create-middleware';
+import { ALL_SIDES, ALL_ALIGNMENTS } from '../constants';
+import { getFloatingViewportRect } from '../get-element-rects';
+import { getSide, getAlignment, getOppositeSide } from '../placement';
+
+import type {
+  Middleware,
+  Placement,
+  OverflowData,
+  BoundaryOptions,
+  Alignment,
+  Side
+} from '../types';
 
 export interface AutoPlacementOptions extends BoundaryOptions {
   /**
@@ -24,9 +37,6 @@ export interface AutoPlacementOptions extends BoundaryOptions {
   autoAlignment?: boolean;
 }
 
-const ALL_SIDES: Side[] = ['top', 'right', 'bottom', 'left'];
-const ALL_ALIGNMENTS: Array<Alignment | undefined> = [undefined, 'start', 'end'];
-
 /**
  * Creates an auto-placement middleware that picks the best placement.
  * @param options - Configuration options.
@@ -37,8 +47,10 @@ export function autoPlacement(options: AutoPlacementOptions = {}): Middleware {
 
   return createMiddleware('autoPlacement', (state) => {
     const { rects, placement } = state;
-    const _currentSide = getSide(placement);
-    const _currentAlignment = getAlignment(placement);
+
+    if (state.middlewareData?.autoPlacement) {
+      return {};
+    }
 
     const placements: Placement[] =
       allowedPlacements ??
@@ -50,50 +62,54 @@ export function autoPlacement(options: AutoPlacementOptions = {}): Middleware {
           )
         : ALL_SIDES);
 
-    const overflows: Array<{ placement: Placement; overflow: number }> = [];
+    const alignment: Alignment | undefined = getAlignment(placement);
+    const oppositeSide: Side = getOppositeSide(getSide(placement));
+    const opposite: Placement = alignment ? `${oppositeSide}-${alignment}` : oppositeSide;
 
-    for (const p of placements) {
-      const overflow = detectOverflow(rects.floating, detectOverflowOptions);
-      const side = getSide(p);
+    const preference = (candidate: Placement): number =>
+      candidate === placement ? 0 : candidate === opposite ? 1 : 2;
 
-      let overflowAmount = 0;
-      switch (side) {
-        case 'top':
-          overflowAmount = overflow.top;
-          break;
-        case 'bottom':
-          overflowAmount = overflow.bottom;
-          break;
-        case 'left':
-          overflowAmount = overflow.left;
-          break;
-        case 'right':
-          overflowAmount = overflow.right;
-          break;
-      }
+    const sorted = placements
+      .map((candidate, index) => {
+        const overflow: OverflowData = detectOverflow(
+          getFloatingViewportRect({ ...state, ...computeCoords(candidate, rects) }),
+          detectOverflowOptions
+        );
 
-      overflows.push({ placement: p, overflow: overflowAmount });
-    }
+        return {
+          index,
+          placement: candidate,
+          overflow:
+            max(0, overflow.top) +
+            max(0, overflow.right) +
+            max(0, overflow.bottom) +
+            max(0, overflow.left)
+        };
+      })
+      .sort(
+        (a, b) =>
+          a.overflow - b.overflow ||
+          preference(a.placement) - preference(b.placement) ||
+          a.index - b.index
+      );
 
-    const sorted = overflows.sort((a, b) => a.overflow - b.overflow);
-    const bestPlacement = sorted[0]?.placement ?? placement;
+    const bestPlacement: Placement = sorted[0]?.placement ?? placement;
+
+    const data = {
+      overflows: sorted.map((entry) => entry.overflow),
+      placements: sorted.map((entry) => entry.placement)
+    };
 
     if (bestPlacement !== placement) {
       return {
-        placement: bestPlacement,
+        data,
         reset: true,
-        data: {
-          placements: sorted.map((o) => o.placement),
-          overflows: sorted.map((o) => o.overflow)
-        }
+        placement: bestPlacement
       };
     }
 
     return {
-      data: {
-        placements: sorted.map((o) => o.placement),
-        overflows: sorted.map((o) => o.overflow)
-      }
+      data
     };
   });
 }

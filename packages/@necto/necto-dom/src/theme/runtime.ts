@@ -9,8 +9,6 @@ import { injectStyle } from '../style';
 
 import type { ThemeConfig, ThemeSnapshot, NectoThemeRuntime } from '../types';
 
-const NO_TRANSITIONS_CSS = '*,*::before,*::after{transition:none !important}';
-
 export function getThemeSnapshot(): ThemeSnapshot | undefined {
   return typeof window === 'undefined' ? undefined : window._necto?.theme?.getSnapshot();
 }
@@ -28,8 +26,8 @@ export function setTheme(theme: string): void {
     return;
   }
 
-  const removeStyle = injectStyle(NO_TRANSITIONS_CSS, {
-    id: 'necto-theme-transition'
+  const removeStyle = injectStyle('*,*::before,*::after{transition:none !important}', {
+    id: '_necto:theme-transition'
   });
 
   runtime.setTheme(theme);
