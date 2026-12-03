@@ -1,5 +1,12 @@
 # @necto-react/state
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [3247be7]
+  - @necto/state@0.0.5
+
 ## 0.3.1
 
 ### Patch Changes

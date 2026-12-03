@@ -1,5 +1,43 @@
 # @necto-react/popper
 
+## 0.11.0
+
+### Minor Changes
+
+- 3247be7: `@necto-react/components`: export `Portal` and `PortalProps` under the `NectoPortal` and `NectoPortalProps` aliases as well.
+
+  `@necto-react/popper`:
+
+  - `Portal` now renders through the `Portal` component from `@necto-react/components` instead of calling `createPortal` itself.
+  - The `Arrow` alias is renamed from `PopperArrow` to `NectoArrow`. Import `Arrow` or `NectoArrow` in place of `PopperArrow`.
+
+### Patch Changes
+
+- 3247be7: Consolidate the package's constants into a single `src/constants.ts`. `ARROW_NAME`, `PORTAL_NAME` and `PORTAL_ROOT_ID` previously lived in separate per-component files. They also keep their literal types now instead of being widened to `string`. No runtime behaviour changes.
+- 3247be7: Declare `react-dom` as a peer dependency so it is no longer bundled into the build. The bundled copy pulled in `createRequire` from `node:module`, which broke the package in browsers, and gave consumers a second `react-dom` instance.
+- 3247be7: Standardize internal identifiers on the `_necto:<package>-<thing>` format. Data attributes keep the `data-necto-*` form.
+
+  - `@necto-react/popper`: portal ids are now `_necto:popper-portal-<id>`, the shared root carries `data-necto-popper-portal-root`, and role ids use the `_necto:popper` prefix.
+  - `@necto-react/components`: the default portal root id is now `_necto:portal-root`.
+  - `@necto-react/hooks`: the press style tag id is now `_necto:pressable`.
+  - `@necto/dom`: the theme transition style id is now `_necto:theme-transition`, and injected style markers are `_necto:style-<id>`.
+  - `@necto/state`: state keys are now `_necto:state-<n>`.
+  - `@necto/cookie`, `@necto/idb`: broadcast channels are now `_necto:cookie` and `_necto:idb`. Tabs running an older version will not receive cross-tab updates from tabs on this version.
+
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+- Updated dependencies [3247be7]
+  - @necto/dom@1.14.0
+  - @necto/popper@0.6.0
+  - @necto-react/components@3.7.0
+  - @necto-react/hooks@2.27.1
+  - @necto-react/state@0.3.2
+
 ## 0.10.27
 
 ### Patch Changes
