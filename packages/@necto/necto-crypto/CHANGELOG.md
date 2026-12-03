@@ -1,5 +1,11 @@
 # @necto/crypto
 
+## 1.0.4
+
+### Patch Changes
+
+- @necto/math@1.1.1
+
 ## 1.0.3
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @necto/popper
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [64d90e6]
+- Updated dependencies [64d90e6]
+  - @necto/constants@2.3.0
+  - @necto/dom@1.14.1
+  - @necto/math@1.1.1
+
 ## 0.6.0
 
 ### Minor Changes

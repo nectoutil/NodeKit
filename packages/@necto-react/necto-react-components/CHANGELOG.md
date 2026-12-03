@@ -1,5 +1,16 @@
 # @necto-react/components
 
+## 3.7.1
+
+### Patch Changes
+
+- Updated dependencies [64d90e6]
+- Updated dependencies [64d90e6]
+  - @necto/constants@2.3.0
+  - @necto/dom@1.14.1
+  - @necto/strings@1.10.2
+  - @necto-react/hooks@2.27.2
+
 ## 3.7.0
 
 ### Minor Changes

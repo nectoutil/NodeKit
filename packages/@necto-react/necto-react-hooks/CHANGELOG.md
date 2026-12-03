@@ -1,5 +1,14 @@
 # @necto-react/hooks
 
+## 2.27.2
+
+### Patch Changes
+
+- @necto/cookie@1.1.5
+- @necto/dom@1.14.1
+- @necto/id@1.7.1
+- @necto/strings@1.10.2
+
 ## 2.27.1
 
 ### Patch Changes

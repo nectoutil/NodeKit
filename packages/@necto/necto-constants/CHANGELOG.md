@@ -1,5 +1,12 @@
 # @necto/constants
 
+## 2.3.0
+
+### Minor Changes
+
+- 64d90e6: Added `LOCALE.CODES`, the locales known to Unicode CLDR, mapping names to BCP 47 tags (`LOCALE.CODES.en_US === "en-US"`). The data is sourced from `locale-enum` and bundled.
+- 64d90e6: Added new locale constants
+
 ## 2.2.0
 
 ### Minor Changes
