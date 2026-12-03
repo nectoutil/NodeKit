@@ -1,5 +1,13 @@
 # @necto/math
 
+## 1.1.1
+
+### Patch Changes
+
+- Updated dependencies [64d90e6]
+- Updated dependencies [64d90e6]
+  - @necto/constants@2.3.0
+
 ## 1.1.0
 
 ### Minor Changes

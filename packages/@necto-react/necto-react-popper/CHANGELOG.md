@@ -1,5 +1,14 @@
 # @necto-react/popper
 
+## 0.11.1
+
+### Patch Changes
+
+- @necto-react/components@3.7.1
+- @necto/dom@1.14.1
+- @necto/popper@0.6.1
+- @necto-react/hooks@2.27.2
+
 ## 0.11.0
 
 ### Minor Changes
