@@ -70,6 +70,9 @@ export interface UseAriaPropsOptions {
 
   /** ID of the element that owns this element. */
   owns?: string;
+
+  /** The id of the element that holds the error message. */
+  errorMessage?: string;
 }
 
 /**

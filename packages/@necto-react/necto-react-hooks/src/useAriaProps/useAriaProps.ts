@@ -40,6 +40,7 @@ export function useAriaProps(options: UseAriaPropsOptions = {}): UseAriaPropsRet
     label,
     labelledBy,
     describedBy,
+    errorMessage,
     controls,
     owns
   } = options;
@@ -107,6 +108,10 @@ export function useAriaProps(options: UseAriaPropsOptions = {}): UseAriaPropsRet
       ariaAttributes[AriaProps.Describedby] = describedBy;
     }
 
+    if (errorMessage !== undefined) {
+      ariaAttributes[AriaProps.Errormessage] = errorMessage;
+    }
+
     if (controls !== undefined) {
       ariaAttributes[AriaProps.Controls] = controls;
     }
@@ -135,6 +140,7 @@ export function useAriaProps(options: UseAriaPropsOptions = {}): UseAriaPropsRet
     label,
     labelledBy,
     describedBy,
+    errorMessage,
     controls,
     owns
   ]);

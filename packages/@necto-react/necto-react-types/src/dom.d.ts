@@ -34,6 +34,15 @@ export interface FocusableDOMProps extends DOMProps {
 }
 
 /**
+ * The ARIA attributes that name and describe an element: its label, the
+ * elements that label and describe it, and the element holding its error message.
+ */
+export type AriaLabelingProps = Pick<
+  AriaAttributes,
+  'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'aria-errormessage'
+>;
+
+/**
  * Standard DOM attributes for focusable elements, including ARIA and React DOM attributes.
  *
  * @template T The element type, defaults to FocusableElement.
