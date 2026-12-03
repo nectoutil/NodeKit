@@ -99,6 +99,9 @@ importers:
       '@necto-react/state':
         specifier: workspace:*
         version: link:../necto-react-state
+      '@necto-react/types':
+        specifier: workspace:*
+        version: link:../necto-react-types
       '@necto/constants':
         specifier: workspace:*
         version: link:../../@necto/necto-constants
