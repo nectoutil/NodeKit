@@ -51,6 +51,7 @@
     "html-void-elements": "^3.0.0",
     "http-status-codes": "^2.3.0",
     "image-extensions": "^1.1.0",
+    "locale-enum": "^1.2.0",
     "svg-element-attributes": "^2.1.0",
     "svg-tag-names": "^3.0.1",
     "video-extensions": "^2.0.0"

@@ -5,6 +5,4 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import videoExtensions from 'video-extensions';
-
-export const EXTENSIONS: string[] = videoExtensions;
+export { default as EXTENSIONS } from 'video-extensions';
