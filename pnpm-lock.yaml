@@ -482,6 +482,9 @@ importers:
       image-extensions:
         specifier: ^1.1.0
         version: 1.1.0
+      locale-enum:
+        specifier: ^1.2.0
+        version: 1.2.0
       svg-element-attributes:
         specifier: ^2.1.0
         version: 2.1.0
@@ -3462,6 +3465,9 @@ packages:
 
   linkify-it@5.0.0:
     resolution: {integrity: sha512-5aHCbzQRADcdP+ATqnDuhhJ/MRIqDkZX5pyjFHRRysS8vZ5AbqGEoFIb6pYHPZ+L/OC2Lc+xT8uHVVR5CAK/wQ==}
+
+  locale-enum@1.2.0:
+    resolution: {integrity: sha512-8zEesZidei/ZZSdeBw2Xg2RxUQg0uA8yiGYNFQdmQg5YWA1Rbo9/3rBySncjumGwLCuupbiFsNivYIMzWqDftg==}
 
   locate-path@5.0.0:
     resolution: {integrity: sha512-t7hw9pI+WvuwNJXwk5zVHpyhIqzg2qTlklJOf0mVxGSbe3Fp2VieZcduNYjaLDoy6p9uGpQEGWG87WpMKlNq8g==}
@@ -7019,6 +7025,8 @@ snapshots:
   linkify-it@5.0.0:
     dependencies:
       uc.micro: 2.1.0
+
+  locale-enum@1.2.0: {}
 
   locate-path@5.0.0:
     dependencies:

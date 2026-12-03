@@ -17,6 +17,7 @@ export default defineConfig({
       onlyBundle: [
         /^@stdlib\/constants-float64-/,
         'html-tags',
+        'locale-enum',
         'svg-tag-names',
         'css-color-names',
         'aria-attributes',
