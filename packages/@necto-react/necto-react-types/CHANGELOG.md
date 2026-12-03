@@ -1,5 +1,11 @@
 # @necto-react/types
 
+## 2.5.0
+
+### Minor Changes
+
+- d8dcb6f: Added `AriaLabelingProps`: the `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-errormessage` attributes as one type.
+
 ## 2.4.3
 
 ### Patch Changes
