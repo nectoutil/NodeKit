@@ -285,7 +285,7 @@ describe('KVStore', () => {
       await new Promise((resolve) => (tx.oncomplete = resolve));
       database.close();
 
-      const otherTab = new BroadcastChannel('necto:idb');
+      const otherTab = new BroadcastChannel('_necto:idb');
       otherTab.postMessage({ scope: `${store.databaseName}/keyval`, key: 'a' });
 
       await vi.waitFor(() => expect(listener).toHaveBeenCalledWith('from-other-tab'));

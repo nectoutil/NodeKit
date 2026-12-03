@@ -6,10 +6,14 @@
  *
  */
 
-import { detectOverflow } from '../utils/detectOverflow';
-import { createMiddleware, getSide } from '../types';
+import { max, min } from '@necto/math';
 
-import type { Middleware, BoundaryOptions } from '../types';
+import { getSide } from '../placement';
+import { detectOverflow } from '../detect-overflow';
+import { getFloatingViewportRect } from '../get-element-rects';
+import { createMiddleware } from '../create-middleware';
+
+import type { Middleware, OverflowData, BoundaryOptions } from '../types';
 
 export interface SizeOptions extends BoundaryOptions {
   /**
@@ -18,7 +22,10 @@ export interface SizeOptions extends BoundaryOptions {
   apply?: (args: {
     availableWidth: number;
     availableHeight: number;
-    elements: { reference: Element; floating: HTMLElement };
+    elements: {
+      reference: Element;
+      floating: HTMLElement;
+    };
   }) => void;
 }
 
@@ -31,28 +38,27 @@ export function size(options: SizeOptions = {}): Middleware {
   const { apply, ...detectOverflowOptions } = options;
 
   return createMiddleware('size', (state) => {
-    const { x, y, rects, elements, placement } = state;
+    const { rects, elements, placement } = state;
+
     const side = getSide(placement);
+    const isVertical: boolean = side === 'top' || side === 'bottom';
 
-    const overflow = detectOverflow({ ...rects.floating, x, y }, detectOverflowOptions);
+    const overflow: OverflowData = detectOverflow(
+      getFloatingViewportRect(state),
+      detectOverflowOptions
+    );
 
-    const availableHeight =
-      side === 'top'
-        ? rects.reference.y - overflow.top
-        : side === 'bottom'
-          ? window.innerHeight - rects.reference.y - rects.reference.height - overflow.bottom
-          : rects.floating.height - Math.max(overflow.top, overflow.bottom);
+    const availableHeight: number = isVertical
+      ? rects.floating.height - overflow[side]
+      : rects.floating.height - overflow.top - overflow.bottom;
 
-    const availableWidth =
-      side === 'left'
-        ? rects.reference.x - overflow.left
-        : side === 'right'
-          ? window.innerWidth - rects.reference.x - rects.reference.width - overflow.right
-          : rects.floating.width - Math.max(overflow.left, overflow.right);
+    const availableWidth: number = isVertical
+      ? rects.floating.width - overflow.left - overflow.right
+      : rects.floating.width - overflow[side];
 
     apply?.({
-      availableWidth: Math.max(0, availableWidth),
-      availableHeight: Math.max(0, availableHeight),
+      availableWidth: max(0, availableWidth),
+      availableHeight: max(0, availableHeight),
       elements
     });
 

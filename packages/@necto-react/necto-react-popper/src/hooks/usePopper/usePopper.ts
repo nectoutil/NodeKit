@@ -8,12 +8,12 @@
  *
  */
 
-import { useRef, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
 import { defu } from 'defu';
 import { flushSync } from 'react-dom';
 import { computePosition } from '@necto/popper';
 import { useLocalState } from '@necto-react/state';
 import { useLatestRef, useMounted } from '@necto-react/hooks';
+import { useRef, useMemo, useEffect, useCallback, useLayoutEffect } from 'react';
 
 import { deepEqual, getDevicePixelRatio, roundByDevicePixelRatio } from './utils';
 
@@ -38,10 +38,6 @@ export function usePopper(options: UsePopperOptions = {}): UsePopperReturn {
     transform: true
   });
 
-  // Stable reference to the latest middleware. We avoid useState here because
-  // middleware is only consumed inside `update()` (never in render output), so
-  // a ref is sufficient and skips the extra render that setState-during-render
-  // would trigger when the middleware contents change.
   const latestMiddlewareRef = useRef(middleware);
   if (!deepEqual(latestMiddlewareRef.current, middleware)) {
     latestMiddlewareRef.current = middleware;
@@ -91,11 +87,6 @@ export function usePopper(options: UsePopperOptions = {}): UsePopperReturn {
   const whileElementsMountedRef = useLatestRef(whileElementsMounted);
   const openRef = useLatestRef(open);
 
-  // rAF-coalesce position updates so multiple `update()` calls within a single
-  // frame (e.g. during fast scroll/resize bursts) collapse into one synchronous
-  // commit instead of many. flushSync is preserved so the floating element
-  // still positions before paint — we just don't pay for it more than once
-  // per frame.
   const pendingDataRef = useRef<(ComputePositionResult & { isPositioned: boolean }) | null>(null);
   const rafIdRef = useRef<number | null>(null);
 

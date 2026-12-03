@@ -28,7 +28,7 @@ describe('injectStyle', () => {
 
     const style = document.querySelector('style[data-style-id]');
     expect(style).not.toBeNull();
-    expect(style?.getAttribute('data-style-id')).toMatch(/^necto-<:[a-z0-9]+:>$/);
+    expect(style?.getAttribute('data-style-id')).toMatch(/^_necto:style-[a-z0-9]{7}$/);
 
     cleanup();
   });
@@ -39,7 +39,7 @@ describe('injectStyle', () => {
     const style = document.querySelector('style#my-component');
     expect(style).not.toBeNull();
     expect(style?.id).toBe('my-component');
-    expect(style?.getAttribute('data-style-id')).toMatch(/^necto-<:/);
+    expect(style?.getAttribute('data-style-id')).toMatch(/^_necto:style-/);
 
     cleanup();
   });
@@ -100,7 +100,7 @@ describe('injectStyle', () => {
 
     const style = document.querySelector('style#necto-pressable');
     expect(style).not.toBeNull();
-    expect(style?.getAttribute('data-style-id')).toMatch(/^necto-<:/);
+    expect(style?.getAttribute('data-style-id')).toMatch(/^_necto:style-/);
     expect(style?.id).toBe('necto-pressable');
     expect(style?.textContent).toBe('.btn { padding: 8px; }');
 

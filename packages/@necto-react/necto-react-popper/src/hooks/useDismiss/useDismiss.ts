@@ -37,6 +37,7 @@ export function useDismiss(options: UseDismissOptions): UseDismissReturn {
 
   const escapeKeyBubbles: boolean =
     typeof bubbles === 'boolean' ? bubbles : (bubbles.escapeKey ?? false);
+
   const outsidePressBubbles: boolean =
     typeof bubbles === 'boolean' ? bubbles : (bubbles.outsidePress ?? false);
 
@@ -94,9 +95,12 @@ export function useDismiss(options: UseDismissOptions): UseDismissReturn {
   );
 
   useEffect(() => {
-    if (!enabled || !open) return;
+    if (!enabled || !open) {
+      return;
+    }
 
     const ownerDocument: Document = getOwnerDocument(floatingRef.current);
+
     if (!ownerDocument) {
       return;
     }
@@ -125,6 +129,7 @@ export function useDismiss(options: UseDismissOptions): UseDismissReturn {
     };
 
     const reference: Element | null = referenceRef.current;
+
     if (!reference) {
       return;
     }
@@ -134,8 +139,10 @@ export function useDismiss(options: UseDismissOptions): UseDismissReturn {
 
     while (current) {
       const element: Element = current;
+
       element.addEventListener('scroll', scrollHandler);
       cleanup.push(() => element.removeEventListener('scroll', scrollHandler));
+
       current = current.parentElement;
     }
 

@@ -6,10 +6,19 @@
  *
  */
 
-import { detectOverflow, hasOverflow } from '../utils/detectOverflow';
-import { createMiddleware, getSide, getAlignment, getOppositeSide } from '../types';
+import { detectOverflow } from '../detect-overflow';
+import { createMiddleware } from '../create-middleware';
+import { getFloatingViewportRect } from '../get-element-rects';
+import { getSide, getAlignment, getOppositeSide } from '../placement';
 
-import type { Middleware, Placement, BoundaryOptions } from '../types';
+import type {
+  Middleware,
+  Placement,
+  BoundaryOptions,
+  OverflowData,
+  Alignment,
+  Side
+} from '../types';
 
 export interface FlipOptions extends BoundaryOptions {
   /**
@@ -25,30 +34,32 @@ export interface FlipOptions extends BoundaryOptions {
  */
 export function flip(options: FlipOptions = {}): Middleware {
   return createMiddleware('flip', (state) => {
-    const { placement, rects } = state;
+    const { placement } = state;
 
-    const overflow = detectOverflow(rects.floating, options);
-    const isOverflowing = hasOverflow(rects.floating, options);
-
-    if (!isOverflowing) {
+    if (state.middlewareData?.flip) {
       return {};
     }
 
-    const side = getSide(placement);
-    const alignment = getAlignment(placement);
+    const overflow: OverflowData = detectOverflow(getFloatingViewportRect(state), options);
 
-    let shouldFlip = false;
+    const side = getSide(placement);
+    const alignment: Alignment | undefined = getAlignment(placement);
+
+    let shouldFlip: boolean = false;
 
     switch (side) {
       case 'top':
         shouldFlip = overflow.top > 0;
         break;
+
       case 'bottom':
         shouldFlip = overflow.bottom > 0;
         break;
+
       case 'left':
         shouldFlip = overflow.left > 0;
         break;
+
       case 'right':
         shouldFlip = overflow.right > 0;
         break;
@@ -58,13 +69,16 @@ export function flip(options: FlipOptions = {}): Middleware {
       return {};
     }
 
-    const oppositeSide = getOppositeSide(side);
+    const oppositeSide: Side = getOppositeSide(side);
     const oppositePlacement: Placement = alignment ? `${oppositeSide}-${alignment}` : oppositeSide;
 
     return {
       placement: oppositePlacement,
       reset: true,
-      data: { flipped: true, originalPlacement: placement }
+      data: {
+        flipped: true,
+        originalPlacement: placement
+      }
     };
   });
 }

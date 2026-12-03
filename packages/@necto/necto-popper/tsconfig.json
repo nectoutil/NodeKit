@@ -7,7 +7,17 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
-    "types": ["node"],
-    "lib": ["ESNext", "DOM"]
-  }
+    "types": [
+      "node"
+    ],
+    "lib": [
+      "ESNext",
+      "DOM"
+    ]
+  },
+  "include": [
+    "src",
+    "__tests__",
+    "../../../globals.d.ts"
+  ]
 }

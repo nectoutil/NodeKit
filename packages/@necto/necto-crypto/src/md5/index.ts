@@ -11,10 +11,16 @@ import { md5Core } from './core';
 
 function compute(data: string | Uint8Array): Uint8Array {
   if (typeof process !== 'undefined' && process.versions?.node) {
-    const { createHash } = require('node:crypto') as typeof import('node:crypto');
-    const buffer = createHash('md5').update(data).digest();
-    return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    const nodeCrypto = (
+      process as { getBuiltinModule?: (id: string) => typeof import('node:crypto') | undefined }
+    ).getBuiltinModule?.('node:crypto');
+
+    if (nodeCrypto) {
+      const buffer = nodeCrypto.createHash('md5').update(data).digest();
+      return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    }
   }
+
   return md5Core(data);
 }
 

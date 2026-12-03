@@ -6,7 +6,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { resolvePadding, hasAnyOverflow, clamp } from '../src/types/geometry';
+import { clamp } from '@necto/math';
+import { resolvePadding, hasAnyOverflow } from '../src/geometry';
 
 describe('geometry utilities', () => {
   describe('resolvePadding', () => {

@@ -11,6 +11,8 @@ import * as CSS from './css';
 import * as HTTP from './http';
 import * as IMAGE from './image';
 import * as VIDEO from './video';
+import * as MATH from './math';
+import * as FLOAT64 from './float64';
 import CHAR_MAP from './charmap.json' with { type: 'json' };
 import * as ANCHOR from './anchor.json' with { type: 'json' };
 import LOCALE_MAP from './localemap.json' with { type: 'json' };
@@ -23,6 +25,8 @@ export {
   CHARS,
   ALPHABET,
   NUMBERS,
+  MATH,
+  FLOAT64,
   DOM,
   SVG,
   CSS,

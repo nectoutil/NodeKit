@@ -123,3 +123,23 @@ flags:
     paths:
       - packages/@necto-react/necto-react-types/
     carryforward: true
+  necto-cookie:
+    paths:
+      - packages/@necto/necto-cookie/
+    carryforward: true
+  necto-path:
+    paths:
+      - packages/@necto/necto-path/
+    carryforward: true
+  necto-fetch:
+    paths:
+      - packages/@necto/necto-fetch/
+    carryforward: true
+  necto-sdkgen:
+    paths:
+      - packages/@necto/necto-sdkgen/
+    carryforward: true
+  necto-bolt:
+    paths:
+      - packages/@necto/necto-bolt/
+    carryforward: true

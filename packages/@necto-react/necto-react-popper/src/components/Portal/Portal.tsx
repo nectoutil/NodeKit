@@ -6,29 +6,36 @@
  *
  */
 
-import { createPortal } from 'react-dom';
-import { usePopperPortal } from '../../hooks/usePopperPortal';
+import { NectoPortal } from '@necto-react/components';
 
-import { PORTAL_NAME } from './constants';
+import { PORTAL_NAME } from '../../constants';
+import { usePopperPortal } from '../../hooks';
 
-import type { ReactPortal } from 'react';
+import type { ReactElement } from 'react';
 import type { PortalProps } from './Portal.types';
 
 /**
  * Renders children into a portal at the end of the document body.
- * Uses usePopperPortal internally to manage the portal container lifecycle.
+ * Uses usePopperPortal internally to manage the portal container lifecycle
+ * and delegates rendering to the necto Portal component.
  *
  * @param props - Configuration options.
  * @returns Portal component or null.
  */
-export function Portal(props: PortalProps): ReactPortal | null {
-  const { id, root, preserveTabOrder = true, children } = props;
+export function Portal(props: PortalProps): ReactElement | null {
+  const { id, root, children, preserveTabOrder = true } = props;
 
-  const { portalNode } = usePopperPortal({ id, root, preserveTabOrder });
+  const { portalNode } = usePopperPortal({
+    id,
+    root,
+    preserveTabOrder
+  });
 
-  if (!portalNode) return null;
+  if (!portalNode) {
+    return null;
+  }
 
-  return createPortal(children, portalNode);
+  return <NectoPortal container={portalNode}>{children}</NectoPortal>;
 }
 
 Portal.displayName = PORTAL_NAME;

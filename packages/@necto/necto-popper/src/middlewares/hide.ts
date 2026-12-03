@@ -6,16 +6,17 @@
  *
  */
 
-import { detectOverflow } from '../utils/detectOverflow';
-import { createMiddleware } from '../types';
+import { detectOverflow } from '../detect-overflow';
+import { getFloatingViewportRect } from '../get-element-rects';
+import { createMiddleware } from '../create-middleware';
 
-import type { Middleware, BoundaryOptions } from '../types';
+import type { Rect, Middleware, BoundaryOptions, OverflowData } from '../types';
 
 export interface HideOptions extends BoundaryOptions {
   /**
    * The strategy to use for hiding.
    * - 'referenceHidden': Hide when the reference is fully clipped.
-   * - 'escaped': Hide when the floating element has escaped the boundary.
+   * - 'escaped': Hide when the floating element lies entirely outside the boundary.
    * @default 'referenceHidden'
    */
   strategy?: 'referenceHidden' | 'escaped';
@@ -30,11 +31,11 @@ export function hide(options: HideOptions = {}): Middleware {
   const { strategy = 'referenceHidden', ...detectOverflowOptions } = options;
 
   return createMiddleware('hide', (state) => {
-    const { rects, elements } = state;
+    const { elements } = state;
 
     if (strategy === 'referenceHidden') {
-      const referenceRect = elements.reference.getBoundingClientRect();
-      const overflow = detectOverflow(
+      const referenceRect: DOMRect = elements.reference.getBoundingClientRect();
+      const overflow: OverflowData = detectOverflow(
         {
           x: referenceRect.x,
           y: referenceRect.y,
@@ -44,7 +45,7 @@ export function hide(options: HideOptions = {}): Middleware {
         detectOverflowOptions
       );
 
-      const referenceHidden =
+      const referenceHidden: boolean =
         overflow.top >= referenceRect.height ||
         overflow.bottom >= referenceRect.height ||
         overflow.left >= referenceRect.width ||
@@ -58,14 +59,17 @@ export function hide(options: HideOptions = {}): Middleware {
       };
     }
 
-    const overflow = detectOverflow(rects.floating, detectOverflowOptions);
-    const escaped =
-      overflow.top < 0 || overflow.bottom < 0 || overflow.left < 0 || overflow.right < 0;
+    const floatingRect: Rect = getFloatingViewportRect(state);
+    const overflow: OverflowData = detectOverflow(floatingRect, detectOverflowOptions);
 
     return {
       data: {
-        escaped,
-        escapedOffsets: overflow
+        escapedOffsets: overflow,
+        escaped:
+          overflow.top >= floatingRect.height ||
+          overflow.bottom >= floatingRect.height ||
+          overflow.left >= floatingRect.width ||
+          overflow.right >= floatingRect.width
       }
     };
   });

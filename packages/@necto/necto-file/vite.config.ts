@@ -9,5 +9,12 @@ import { defineConfig } from 'vite-plus/pack';
 
 export default defineConfig({
   entry: ['src/index.ts'],
-  splitting: false
+  test: {
+    coverage: {
+      provider: 'istanbul',
+      reporter: ['lcov', 'text'],
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['node_modules', 'dist']
+    }
+  }
 });

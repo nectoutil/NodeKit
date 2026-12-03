@@ -6,6 +6,8 @@
  *
  */
 
-export * from './clamp';
+export * from './arithmetic';
 export * from './percentage';
 export * from './statistics';
+
+export type { Percentage } from './types';

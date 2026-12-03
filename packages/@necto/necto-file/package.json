@@ -5,7 +5,9 @@
   "description": "File type detection utilities for Necto",
   "scripts": {
     "build": "vp pack --format esm,cjs --dts --minify --sourcemap",
-    "dev": "vp pack --format esm,cjs --dts --sourcemap --watch"
+    "dev": "vp pack --format esm,cjs --dts --sourcemap --watch",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage --passWithNoTests"
   },
   "files": [
     "dist"
@@ -27,6 +29,7 @@
   "devDependencies": {
     "@types/node": "^22.19.20",
     "@types/sax": "^1.2.7",
+    "@vitest/coverage-istanbul": "^4.1.10",
     "typescript": "^5.9.3"
   },
   "dependencies": {

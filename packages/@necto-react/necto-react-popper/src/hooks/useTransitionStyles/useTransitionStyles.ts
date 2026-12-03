@@ -68,6 +68,7 @@ export function useTransitionStyles(
           ...initial
         };
       }
+
       case 'open': {
         return {
           ...common,
@@ -75,6 +76,7 @@ export function useTransitionStyles(
           ...openStyles
         };
       }
+
       case 'close': {
         return {
           ...common,
@@ -82,6 +84,7 @@ export function useTransitionStyles(
           ...(closeStyles ?? initial)
         };
       }
+
       default:
         return common;
     }

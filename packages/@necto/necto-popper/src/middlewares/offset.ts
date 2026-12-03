@@ -6,7 +6,10 @@
  *
  */
 
-import { createMiddleware, getSide } from '../types';
+import { assert } from '@necto/assert';
+
+import { getSide } from '../placement';
+import { createMiddleware } from '../create-middleware';
 
 import type { Middleware } from '../types';
 
@@ -23,25 +26,35 @@ export interface OffsetOptions {
  * @returns A middleware that applies the specified offset.
  */
 export function offset(options: OffsetOptions | number): Middleware {
-  const value = typeof options === 'number' ? options : options.value;
+  const value: number = typeof options === 'number' ? options : options?.value;
+
+  assert(
+    typeof value === 'number' && Number.isFinite(value),
+    __DEV__
+      ? `[necto.popper] NT0506: offset requires a finite number, received ${String(value)}.`
+      : '[necto.popper] NT0506: https://necto.dev/errors/NT0506'
+  );
 
   return createMiddleware('offset', (state) => {
     const { x, y, placement } = state;
     const side = getSide(placement);
 
-    let newX = x;
-    let newY = y;
+    let newX: number = x;
+    let newY: number = y;
 
     switch (side) {
       case 'top':
         newY -= value;
         break;
+
       case 'bottom':
         newY += value;
         break;
+
       case 'left':
         newX -= value;
         break;
+
       case 'right':
         newX += value;
         break;
@@ -50,7 +63,9 @@ export function offset(options: OffsetOptions | number): Middleware {
     return {
       x: newX,
       y: newY,
-      data: { offset: value }
+      data: {
+        offset: value
+      }
     };
   });
 }

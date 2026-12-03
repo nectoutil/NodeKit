@@ -6,7 +6,10 @@
  *
  */
 
-import { createMiddleware, getSide, clamp } from '../types';
+import { clamp } from '@necto/math';
+
+import { getSide } from '../placement';
+import { createMiddleware } from '../create-middleware';
 
 import type { Middleware } from '../types';
 
@@ -36,27 +39,20 @@ export function arrow(options: ArrowOptions): Middleware {
       return {};
     }
 
-    const { x, y, placement, rects } = state;
+    const { placement, rects } = state;
     const side = getSide(placement);
-    const isVertical = side === 'top' || side === 'bottom';
+    const isVertical: boolean = side === 'top' || side === 'bottom';
+    const axis = isVertical ? 'x' : 'y';
+    const size = isVertical ? 'width' : 'height';
 
-    // Cross-axis length of the arrow element.
-    // For left/right, the arrow rotates 90deg so its width becomes the cross-axis length.
-    const arrowLength = element.offsetWidth;
-
-    const floatingLength = isVertical ? rects.floating.width : rects.floating.height;
-
-    const minPadding: number = padding;
-    const maxPadding: number = floatingLength - arrowLength - padding;
-
-    const referenceCenter: number = isVertical
-      ? rects.reference.x + rects.reference.width / 2
-      : rects.reference.y + rects.reference.height / 2;
-
-    const floatingStart = isVertical ? x : y;
-
-    const center = referenceCenter - floatingStart - arrowLength / 2;
-    const arrowOffset = clamp(center, minPadding, maxPadding);
+    const arrowLength: number = element.offsetWidth;
+    const referenceCenter: number = rects.reference[axis] + rects.reference[size] / 2;
+    const center: number = referenceCenter - state[axis] - arrowLength / 2;
+    const arrowOffset: number = clamp(
+      center,
+      padding,
+      rects.floating[size] - arrowLength - padding
+    );
 
     return {
       data: {

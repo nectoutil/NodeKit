@@ -6,7 +6,7 @@
  *
  */
 
-import type { ElementProps } from '../types';
+import type { ElementProps } from '../useInteractions/useInteractions.types';
 
 export interface UseDismissOptions {
   /**

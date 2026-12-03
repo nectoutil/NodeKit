@@ -4,7 +4,9 @@
   "description": "Necto's universal types library",
   "type": "module",
   "scripts": {
-    "build": "vp pack --format esm,cjs --dts --minify --sourcemap"
+    "build": "vp pack --format esm,cjs --dts --minify --sourcemap",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage --passWithNoTests"
   },
   "types": "./dist/index.d.mts",
   "main": "./dist/index.cjs",
@@ -18,7 +20,9 @@
   },
   "author": "Corinvo OSS Team",
   "license": "MIT",
-  "devDependencies": {},
+  "devDependencies": {
+    "@vitest/coverage-istanbul": "^4.1.10"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/nectoutil/NodeKit",

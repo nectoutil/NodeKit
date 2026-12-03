@@ -41,4 +41,4 @@ export const SECURE_PREFIX: string = '__Secure-';
 
 export const HOST_PREFIX: string = '__Host-';
 
-export const BROADCAST_CHANNEL_NAME: string = 'necto-cookie';
+export const BROADCAST_CHANNEL_NAME: string = '_necto:cookie';

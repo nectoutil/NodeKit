@@ -6,6 +6,6 @@
  *
  */
 
-export { Portal } from './Portal';
+export { Portal, Portal as NectoPortal } from './Portal';
 
-export type { PortalProps } from './Portal.types';
+export type { PortalProps, PortalProps as NectoPortalProps } from './Portal.types';

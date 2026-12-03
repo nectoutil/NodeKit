@@ -2,7 +2,8 @@
   "private": true,
   "name": "@necto/sdkgen",
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage --passWithNoTests"
   },
   "dependencies": {
     "@necto/strings": "workspace:*"
@@ -10,6 +11,7 @@
   "devDependencies": {
     "@redocly/openapi-core": "^2.71.1",
     "@types/ejs": "^3.1.5",
+    "@vitest/coverage-istanbul": "^4.1.10",
     "ejs": "^7.0.2"
   }
 }

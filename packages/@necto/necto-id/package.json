@@ -8,14 +8,24 @@
   "types": "./dist/index.d.mts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.mts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "development": {
+        "types": "./dist/index.d.mts",
+        "import": "./dist/dev/index.mjs",
+        "require": "./dist/dev/index.cjs"
+      },
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "scripts": {
-    "build": "vp pack --format esm,cjs --dts --minify --sourcemap",
-    "build:watch": "vp pack --format esm,cjs --dts --sourcemap --watch",
+    "build": "vp pack",
+    "build:watch": "vp pack --watch",
     "test:coverage": "vitest run --coverage --passWithNoTests"
   },
   "files": [
@@ -37,8 +47,9 @@
   },
   "dependencies": {
     "@necto/assert": "workspace:*",
+    "@necto/constants": "workspace:*",
     "@necto/crypto": "workspace:*",
-    "@necto/constants": "workspace:*"
+    "@necto/math": "workspace:*"
   },
   "repository": {
     "type": "git",

@@ -6,8 +6,8 @@
  *
  */
 
-import type { ReactNode, RefObject, CSSProperties, HTMLAttributes } from 'react';
 import type { Side } from '@necto/popper';
+import type { ReactNode, RefObject, CSSProperties, HTMLAttributes } from 'react';
 
 export interface ArrowRenderProps {
   placement: Side | null;

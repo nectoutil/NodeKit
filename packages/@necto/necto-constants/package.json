@@ -4,7 +4,9 @@
   "description": "Necto's library defining common constant values for programs.",
   "scripts": {
     "build": "vp pack --format esm,cjs --dts --minify --sourcemap",
-    "build:watch": "vp pack --format esm,cjs --dts --sourcemap --watch"
+    "build:watch": "vp pack --format esm,cjs --dts --sourcemap --watch",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage --passWithNoTests"
   },
   "keywords": [
     "necto",
@@ -29,16 +31,29 @@
   "author": "Corinvo OSS Team",
   "license": "MIT",
   "devDependencies": {
-    "html-tags": "^5.1.0",
-    "svg-tag-names": "^3.0.1",
-    "css-color-names": "^1.0.1",
+    "@stdlib/constants-float64-e": "^0.2.3",
+    "@stdlib/constants-float64-exponent-bias": "^0.2.3",
+    "@stdlib/constants-float64-high-word-exponent-mask": "^0.2.3",
+    "@stdlib/constants-float64-ln-ten": "^0.2.3",
+    "@stdlib/constants-float64-ln-two": "^0.2.3",
+    "@stdlib/constants-float64-log10-e": "^0.2.3",
+    "@stdlib/constants-float64-log2-e": "^0.2.3",
+    "@stdlib/constants-float64-pi": "^0.2.3",
+    "@stdlib/constants-float64-smallest-normal": "^0.2.3",
+    "@stdlib/constants-float64-sqrt-half": "^0.2.3",
+    "@stdlib/constants-float64-sqrt-two": "^0.2.3",
+    "@stdlib/constants-float64-two-pi": "^0.2.3",
+    "@vitest/coverage-istanbul": "^4.1.10",
     "aria-attributes": "^2.0.1",
-    "image-extensions": "^1.1.0",
-    "video-extensions": "^2.0.0",
-    "http-status-codes": "^2.3.0",
-    "html-void-elements": "^3.0.0",
+    "css-color-names": "^1.0.1",
     "html-element-attributes": "^3.5.0",
-    "svg-element-attributes": "^2.1.0"
+    "html-tags": "^5.1.0",
+    "html-void-elements": "^3.0.0",
+    "http-status-codes": "^2.3.0",
+    "image-extensions": "^1.1.0",
+    "svg-element-attributes": "^2.1.0",
+    "svg-tag-names": "^3.0.1",
+    "video-extensions": "^2.0.0"
   },
   "repository": {
     "type": "git",

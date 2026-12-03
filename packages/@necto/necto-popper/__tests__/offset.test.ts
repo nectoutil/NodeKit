@@ -84,4 +84,14 @@ describe('offset middleware', () => {
     const mw = offset(5);
     expect(mw.name).toBe('offset');
   });
+
+  it('NT0506: should throw when the offset is not a finite number', () => {
+    expect(() => offset(Number.NaN)).toThrow(
+      '[necto.popper] NT0506: offset requires a finite number, received NaN.'
+    );
+    expect(() => offset({ value: 'big' as unknown as number })).toThrow(
+      '[necto.popper] NT0506: offset requires a finite number, received big.'
+    );
+    expect(() => offset(undefined as unknown as number)).toThrow('[necto.popper] NT0506');
+  });
 });

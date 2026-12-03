@@ -191,7 +191,7 @@ describe('subscribe', () => {
 
     // Simulate another tab: it writes the cookie and broadcasts the name.
     document.cookie = 'theme=blue; Path=/';
-    const otherTab = new BroadcastChannel('necto-cookie');
+    const otherTab = new BroadcastChannel('_necto:cookie');
     otherTab.postMessage('theme');
 
     await vi.waitFor(() => expect(listener).toHaveBeenCalledWith('blue'));

@@ -6,6 +6,6 @@
  *
  */
 
-export { Arrow, Arrow as PopperArrow } from './Arrow';
+export { Arrow, Arrow as NectoArrow } from './Arrow';
 
 export type { ArrowProps, ArrowRenderProps } from './Arrow.types';

@@ -14,29 +14,17 @@
  * or `NaN` when an argument converts to `NaN`.
  * @throws {TypeError} If an argument is a `BigInt`, `Symbol`, or cannot be
  * converted to a number.
- *
- * @example
- * ```ts
- * min(3, -2, 1); // -2
- * min('2', '10'); // 2
- * ```
  */
 export function min(...args: unknown[]): number {
-  if (args.length === 0) {
-    return Infinity;
-  }
+  let minimum: number = Infinity;
+  let hasNaN: boolean = false;
 
-  let minimum: number = +(args[0] as number);
-
-  if (Number.isNaN(minimum)) {
-    return NaN;
-  }
-
-  for (let index: number = 1; index < args.length; index++) {
+  for (let index: number = 0; index < args.length; index++) {
     const current: number = +(args[index] as number);
 
     if (Number.isNaN(current)) {
-      return NaN;
+      hasNaN = true;
+      continue;
     }
 
     if (current < minimum || (current === 0 && minimum === 0 && 1 / current === -Infinity)) {
@@ -44,5 +32,5 @@ export function min(...args: unknown[]): number {
     }
   }
 
-  return minimum;
+  return hasNaN ? NaN : minimum;
 }
