@@ -28,6 +28,10 @@ jobs:
     name: Run tests
     needs: build
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --user 1001 --ipc=host
 
     steps:
       - name: Checkout
@@ -52,24 +56,17 @@ jobs:
           name: ${{ needs.build.outputs.artifact-name }}
           path: packages
 
-      - name: Get Playwright version
-        id: playwright
-        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps
-
-      - name: Install Playwright system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps
+      - name: Check the image has the browsers for the installed Playwright
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const { chromium, firefox, webkit } = require('playwright');
+            const missing = [chromium, firefox, webkit].filter((browser) => !fs.existsSync(browser.executablePath()));
+            if (missing.length > 0) {
+              console.error('::error::The container image does not match the installed Playwright version. Update the image tag in .github/workflows/test.yml.');
+              process.exit(1);
+            }
+          "
 
       - name: Run tests
         if: github.event_name == 'merge_group'
