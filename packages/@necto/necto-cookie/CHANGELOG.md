@@ -1,5 +1,12 @@
 # @necto/cookie
 
+## 1.1.6
+
+### Patch Changes
+
+- Updated dependencies [dc4be1d]
+  - @necto/dom@1.15.0
+
 ## 1.1.5
 
 ### Patch Changes
