@@ -13,6 +13,7 @@ export * from './focus';
 export * from './style';
 export * from './containment';
 export * from './offset-parent';
+export * from './match-element-rect';
 export * from './transitions';
 export * from './html-elements';
 export * from './text-selection';

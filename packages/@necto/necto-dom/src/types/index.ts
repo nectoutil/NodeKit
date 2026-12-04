@@ -13,3 +13,4 @@ export type { ResolvedTheme, ThemeConfig, ThemeSnapshot, NectoThemeRuntime } fro
 export type { ResizeObserverHandler, ResizeObserverController } from './resize-observer';
 export type { InjectStyleOptions } from './style';
 export type { TextSelectionStates } from './text-selection';
+export type { ElementRect } from './match-element-rect';
