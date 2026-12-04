@@ -1,5 +1,12 @@
 # @necto/popper
 
+## 0.6.2
+
+### Patch Changes
+
+- Updated dependencies [dc4be1d]
+  - @necto/dom@1.15.0
+
 ## 0.6.1
 
 ### Patch Changes

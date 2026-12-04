@@ -1,5 +1,12 @@
 # @necto/image
 
+## 1.0.29
+
+### Patch Changes
+
+- Updated dependencies [dc4be1d]
+  - @necto/dom@1.15.0
+
 ## 1.0.28
 
 ### Patch Changes
