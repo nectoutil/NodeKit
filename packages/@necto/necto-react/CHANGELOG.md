@@ -1,5 +1,15 @@
 # @necto/react
 
+## 1.3.23
+
+### Patch Changes
+
+- Updated dependencies [84ccfe1]
+- Updated dependencies [84ccfe1]
+  - @necto-react/components@3.8.0
+  - @necto-react/hooks@2.28.1
+  - @necto-react/popper@0.11.3
+
 ## 1.3.22
 
 ### Patch Changes

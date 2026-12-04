@@ -1,5 +1,13 @@
 # @necto-react/hooks
 
+## 2.28.1
+
+### Patch Changes
+
+- 84ccfe1: `usePress` types its `styleInjection` option with the shared `StyleInjection` type from `@necto-react/types`. The accepted values are unchanged.
+- Updated dependencies [84ccfe1]
+  - @necto-react/types@2.6.0
+
 ## 2.28.0
 
 ### Minor Changes
