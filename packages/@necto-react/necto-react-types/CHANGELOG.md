@@ -1,5 +1,11 @@
 # @necto-react/types
 
+## 2.6.0
+
+### Minor Changes
+
+- 84ccfe1: Added the `StyleInjection` type, `'inline' | 'global'`: how a component applies its built-in styles. `usePress` and `VisuallyHidden` now share it.
+
 ## 2.5.0
 
 ### Minor Changes

@@ -1,5 +1,18 @@
 # @necto-react/components
 
+## 3.8.0
+
+### Minor Changes
+
+- 84ccfe1: `VisuallyHidden` now hides its content with one shared rule added to the document, marking the element with `data-necto-visually-hidden`, and no longer writes inline styles. With `isFocusable`, the rule reveals the content through `:focus-within`, so no script runs when focus moves. A new `styleInjection` prop restores the inline styles with `styleInjection="inline"`, for server-rendered HTML that must be hidden before any script runs. The legacy `clip` declaration is dropped in favour of `clip-path`.
+
+### Patch Changes
+
+- Updated dependencies [84ccfe1]
+- Updated dependencies [84ccfe1]
+  - @necto-react/types@2.6.0
+  - @necto-react/hooks@2.28.1
+
 ## 3.7.2
 
 ### Patch Changes
