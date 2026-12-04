@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import type { StyleInjection } from '@necto-react/types';
 import type { RefObject } from 'react';
 import type { PressEvent } from '@necto/types';
 
@@ -30,7 +31,7 @@ export interface UsePressProps {
    * - 'global': injects a shared <style> tag and uses data attributes
    * @default 'global'
    */
-  styleInjection?: 'inline' | 'global';
+  styleInjection?: StyleInjection;
 
   /** Handler called when a press interaction is successfully completed. */
   onPress?: (e: PressEvent) => void;

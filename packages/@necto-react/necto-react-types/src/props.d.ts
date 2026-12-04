@@ -22,3 +22,11 @@ export interface RenderProps<T> extends StyleRenderProps<T> {
   /** The children of the component. A function may be provided to alter the children based on component state. */
   children?: ReactNode | ((values: T | { defaultChildren: ReactNode | undefined }) => ReactNode);
 }
+
+/**
+ * How a component applies its built-in styles.
+ * - 'inline': the styles are written to the element itself.
+ * - 'global': one shared rule is added to the document and the element is
+ *   marked with an attribute.
+ */
+export type StyleInjection = 'inline' | 'global';

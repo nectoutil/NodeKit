@@ -69,6 +69,7 @@
   "dependencies": {
     "@necto-react/state": "workspace:*",
     "@necto-react/hooks": "workspace:*",
+    "@necto-react/types": "workspace:*",
     "@necto/constants": "workspace:*",
     "@necto/dom": "workspace:*",
     "@necto/strings": "workspace:*"

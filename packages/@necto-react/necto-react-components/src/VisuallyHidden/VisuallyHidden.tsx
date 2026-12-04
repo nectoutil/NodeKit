@@ -6,11 +6,19 @@
  *
  */
 
-import { useFocusWithin } from '@necto-react/hooks';
-import { forwardRef, useMemo, useState } from 'react';
+import { forwardRef, useMemo } from 'react';
+import { useLocalState } from '@necto-react/state';
+import { useFocusWithin, useStyleInjection } from '@necto-react/hooks';
 
+import {
+  VISUALLY_HIDDEN_CSS,
+  VISUALLY_HIDDEN_NAME,
+  VISUALLY_HIDDEN_STYLES,
+  VISUALLY_HIDDEN_STYLE_ID,
+  VISUALLY_HIDDEN_ATTRIBUTE,
+  VISUALLY_HIDDEN_FOCUSABLE_ATTRIBUTE
+} from './constants';
 import { Primitive } from '../Primitive';
-import { VISUALLY_HIDDEN_NAME } from './constants';
 
 import type {
   Ref,
@@ -19,43 +27,46 @@ import type {
   RefAttributes,
   ForwardRefExoticComponent
 } from 'react';
+import type { LocalStateResult } from '@necto-react/state';
 import type { VisuallyHiddenProps } from './VisuallyHidden.types';
 
 const VisuallyHiddenFn = (props: VisuallyHiddenProps, ref: Ref<HTMLElement>): ReactElement => {
-  const { as, style, children, isFocusable, ...others } = props;
+  const { style, isFocusable, styleInjection = 'global', ...others } = props;
 
-  const [isFocused, setFocused] = useState(false);
+  const isGlobal: boolean = styleInjection === 'global';
+
+  useStyleInjection({
+    enabled: isGlobal,
+    css: VISUALLY_HIDDEN_CSS,
+    id: VISUALLY_HIDDEN_STYLE_ID
+  });
+
+  const focusedState: LocalStateResult<boolean> = useLocalState(false);
 
   const { focusWithinProps } = useFocusWithin({
-    isDisabled: !isFocusable,
-    onFocusWithinChange: setFocused
+    isDisabled: isGlobal || !isFocusable,
+    onFocusWithinChange: focusedState.set
   });
 
   const combinedStyle: CSSProperties | undefined = useMemo<CSSProperties | undefined>(() => {
-    if (isFocused) {
+    if (isGlobal || focusedState.value) {
       return style;
     }
 
-    const hidden: CSSProperties = {
-      border: 0,
-      clip: 'rect(0 0 0 0)',
-      clipPath: 'inset(50%)',
-      height: '1px',
-      margin: '-1px',
-      overflow: 'hidden',
-      padding: 0,
-      position: 'absolute',
-      width: '1px',
-      whiteSpace: 'nowrap'
-    };
-
-    return style ? { ...hidden, ...style } : hidden;
-  }, [isFocused, style]);
+    return style ? { ...VISUALLY_HIDDEN_STYLES, ...style } : VISUALLY_HIDDEN_STYLES;
+  }, [isGlobal, focusedState.value, style]);
 
   return (
-    <Primitive as={as} ref={ref} style={combinedStyle} {...others} {...focusWithinProps}>
-      {children}
-    </Primitive>
+    <Primitive
+      ref={ref}
+      style={combinedStyle}
+      {...others}
+      {...focusWithinProps}
+      {...(isGlobal && {
+        [VISUALLY_HIDDEN_ATTRIBUTE]: '',
+        [VISUALLY_HIDDEN_FOCUSABLE_ATTRIBUTE]: isFocusable ? '' : undefined
+      })}
+    />
   );
 };
 
