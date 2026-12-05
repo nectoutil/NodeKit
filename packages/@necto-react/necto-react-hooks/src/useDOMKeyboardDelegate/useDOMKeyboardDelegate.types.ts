@@ -1,0 +1,29 @@
+/*
+ * Copyright (c) Corinvo, LLC. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/**
+ * Options for the useDOMKeyboardDelegate hook.
+ */
+export interface UseDOMKeyboardDelegateOptions {
+  /**
+   * A CSS selector for the items inside the container.
+   * @default "[data-key]"
+   */
+  itemSelector?: string;
+
+  /**
+   * The attribute on each item that holds its key.
+   * @default "data-key"
+   */
+  keyAttribute?: string;
+
+  /**
+   * Whether an item is skipped. By default an item is skipped when it has
+   * `aria-disabled="true"` or the `disabled` attribute.
+   */
+  isItemDisabled?: (item: HTMLElement) => boolean;
+}
