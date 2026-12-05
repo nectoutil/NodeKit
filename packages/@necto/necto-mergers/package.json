@@ -27,11 +27,7 @@
   "devDependencies": {
     "@types/node": "^22.19.20",
     "@types/react": "catalog:",
-    "react": "catalog:",
     "@vitest/coverage-istanbul": "^4.1.10"
-  },
-  "peerDependencies": {
-    "react": "catalog:"
   },
   "repository": {
     "type": "git",

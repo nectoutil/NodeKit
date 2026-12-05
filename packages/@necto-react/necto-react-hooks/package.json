@@ -55,10 +55,10 @@
     "react-dom": "catalog:"
   },
   "dependencies": {
-    "defu": "^6.1.7",
     "std-env": "^4.1.0",
     "@necto/id": "workspace:*",
     "@necto/dom": "workspace:*",
+    "@necto/math": "workspace:*",
     "@necto/types": "workspace:*",
     "@necto/strings": "workspace:*",
     "@necto/mergers": "workspace:*",

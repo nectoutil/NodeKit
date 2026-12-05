@@ -6,8 +6,8 @@
  *
  */
 
+export { flattenChildren } from './flattenChildren';
 export { createEventHandler } from './createEventHandler';
 export { createSyntheticEvent } from './createSyntheticEvent';
-export { flattenChildren } from './flattenChildren';
 
 export type { EventHandler, BaseEventHandler } from './createEventHandler';

@@ -8,3 +8,6 @@
 
 export * from './mergeRefs';
 export * from './mergeProps';
+export * from './mergeDefaults';
+
+export type * from './types';

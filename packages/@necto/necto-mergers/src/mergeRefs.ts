@@ -6,58 +6,59 @@
  *
  */
 
-import type { Ref, RefObject } from 'react';
+import type { MergeableRef, RefCallback } from './types';
 
 /**
- * Assigns a value to a React ref, supporting both callback refs and ref objects.
+ * Combines React and Vue refs into one function ref.
  *
- * If the ref is a function, it calls the function with the value.
- * If the ref is an object, it sets the `current` property to the value.
+ * React refs use `current`, while Vue refs use `value`. Cleanup functions
+ * returned by function refs are preserved and chained.
  *
- * @template T The type of the ref value.
- * @param {Ref<T> | RefObject<T> | null | undefined} ref - The ref to assign the value to.
- * @param {T} value - The value to assign to the ref.
- * @returns {any} The result of the callback ref, if applicable.
+ * @template T The type of the referenced value.
+ * @param refs - Refs to merge. `null` and `undefined` are skipped.
+ * @returns A function ref that updates every provided ref.
  */
-function setRef<T>(ref: Ref<T> | RefObject<T> | null | undefined, value: T) {
-  if (typeof ref === 'function') return ref(value);
-  if (ref != null) ref.current = value;
-}
-
-/**
- * Merges multiple React refs into a single ref callback.
- *
- * Useful when you need to assign a value to multiple refs (e.g., both a forwarded ref and a local ref).
- * If any of the refs return a cleanup function, the merged ref will return a cleanup function that calls all cleanups.
- *
- * @template T The type of the ref value.
- * @param {...Array<Ref<T> | RefObject<T> | null | undefined>} refs - The refs to merge.
- * @returns {Ref<T>} A single ref callback that updates all provided refs and handles cleanup if necessary.
- */
-export function mergeRefs<T>(...refs: Array<Ref<T> | RefObject<T> | null | undefined>): Ref<T> {
-  if (refs.length === 1 && refs[0]) {
+export function mergeRefs<T>(...refs: Array<MergeableRef<T>>): RefCallback<T> {
+  if (refs.length === 1 && typeof refs[0] === 'function') {
     return refs[0];
   }
 
   return (value: T | null) => {
-    let hasCleanup = false;
+    let hasCleanup: boolean = false;
 
     const cleanups = refs.map((ref) => {
       const cleanup = setRef(ref, value);
       hasCleanup ||= typeof cleanup === 'function';
+
       return cleanup;
     });
 
     if (hasCleanup) {
-      return () => {
-        cleanups.forEach((cleanup, i) => {
+      return (): void => {
+        cleanups.forEach((cleanup, index) => {
           if (typeof cleanup === 'function') {
             cleanup();
           } else {
-            setRef(refs[i], null);
+            setRef(refs[index], null);
           }
         });
       };
     }
   };
+}
+
+function setRef<T>(ref: MergeableRef<T>, value: T | null): void | (() => void) {
+  if (typeof ref === 'function') {
+    return ref(value);
+  }
+
+  if (ref == null) {
+    return;
+  }
+
+  if ('current' in ref) {
+    ref.current = value;
+  } else if ('value' in ref) {
+    ref.value = value;
+  }
 }

@@ -7,7 +7,7 @@
 
 // oxlint-disable typescript/no-non-null-assertion -- Intentional non-null assertion for event targets.
 
-import { defu } from 'defu';
+import { mergeDefaults } from '@necto/mergers';
 import { useRef, useCallback, useEffect } from 'react';
 
 import { DEFAULT_LONG_PRESS_THRESHOLD } from './constants';
@@ -27,9 +27,9 @@ export function useLongPress(options: UseLongPressOptions = {}): UseLongPressRet
     onLongPress,
     accessibilityDescription,
     threshold
-  } = defu(options, {
+  } = mergeDefaults(options, {
     threshold: DEFAULT_LONG_PRESS_THRESHOLD
-  }) as UseLongPressOptions;
+  });
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pointerTypeRef = useRef<PointerType | null>(null);
