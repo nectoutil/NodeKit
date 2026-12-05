@@ -18,6 +18,7 @@ export * from './useFocusVisibleListener';
 export * from './useFocusWithin';
 export * from './useGlobalListeners';
 export * from './useHover';
+export * from './useHoverGroup';
 export * from './useId';
 export * from './useUnmount';
 export * from './useKeyboard';

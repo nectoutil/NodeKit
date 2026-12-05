@@ -190,6 +190,9 @@ importers:
       '@necto/idb':
         specifier: workspace:*
         version: link:../../@necto/necto-idb
+      '@necto/math':
+        specifier: workspace:*
+        version: link:../../@necto/necto-math
       '@necto/mergers':
         specifier: workspace:*
         version: link:../../@necto/necto-mergers
@@ -202,9 +205,6 @@ importers:
       '@necto/types':
         specifier: workspace:*
         version: link:../../@necto/necto-types
-      defu:
-        specifier: ^6.1.7
-        version: 6.1.7
       react:
         specifier: 'catalog:'
         version: 19.2.7
@@ -747,9 +747,6 @@ importers:
       '@vitest/coverage-istanbul':
         specifier: ^4.1.10
         version: 4.1.10(vitest@4.1.10)
-      react:
-        specifier: 'catalog:'
-        version: 19.2.7
 
   packages/@necto/necto-path:
     devDependencies:

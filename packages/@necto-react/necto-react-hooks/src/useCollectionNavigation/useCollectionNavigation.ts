@@ -7,8 +7,7 @@
 
 'use client';
 
-import { defu } from 'defu';
-import { mergeProps } from '@necto/mergers';
+import { mergeProps, mergeDefaults } from '@necto/mergers';
 import { useCallback, useEffect, useRef } from 'react';
 import { isCtrlKeyPressed, isMac } from '@necto/platform';
 import { focusWithoutScrolling, scrollIntoView } from '@necto/dom';
@@ -60,7 +59,7 @@ export function useCollectionNavigation(
     orientation,
     onNavigate,
     onFocusItem
-  } = defu(options, {
+  } = mergeDefaults(options, {
     autoFocus: false as const,
     shouldFocusWrap: false,
     disallowEmptySelection: false,
