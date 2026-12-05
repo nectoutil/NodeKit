@@ -45,19 +45,34 @@ export function useDOMKeyboardDelegate(
   );
 
   return useMemo((): KeyboardDelegate => {
-    const getItems = (): HTMLElement[] =>
+    const getAllItems = (): HTMLElement[] =>
       Array.from(ref.current?.querySelectorAll<HTMLElement>(itemSelector) ?? []).filter(
-        (item: HTMLElement): boolean => item.hasAttribute(keyAttribute) && !isDisabled(item)
+        (item: HTMLElement): boolean => item.hasAttribute(keyAttribute)
       );
+
+    const getItems = (): HTMLElement[] =>
+      getAllItems().filter((item: HTMLElement): boolean => !isDisabled(item));
 
     const getKeys = (): string[] =>
       getItems().map((item: HTMLElement): string => item.getAttribute(keyAttribute) as string);
 
     const getAdjacent = (key: Key, step: 1 | -1): Key | null => {
-      const keys: string[] = getKeys();
-      const index: number = keys.indexOf(String(key));
+      const items: HTMLElement[] = getAllItems();
+      const origin: number = items.findIndex(
+        (item: HTMLElement): boolean => item.getAttribute(keyAttribute) === String(key)
+      );
 
-      return index === -1 ? null : (keys[index + step] ?? null);
+      if (origin === -1) {
+        return null;
+      }
+
+      for (let index: number = origin + step; index >= 0 && index < items.length; index += step) {
+        if (!isDisabled(items[index])) {
+          return items[index].getAttribute(keyAttribute);
+        }
+      }
+
+      return null;
     };
 
     return {

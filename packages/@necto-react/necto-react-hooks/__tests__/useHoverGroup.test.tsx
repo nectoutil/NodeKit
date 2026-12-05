@@ -285,6 +285,73 @@ describe('useHoverGroup', () => {
       expect(second.result.current.isOpen).toBe(true);
     });
 
+    it('a late close from a replaced member does not cool the group down', () => {
+      const first = renderHook(() => useHoverGroup({ group: 'replaced', delay: 300 }));
+      const second = renderHook(() => useHoverGroup({ group: 'replaced', delay: 300 }));
+      const third = renderHook(() => useHoverGroup({ group: 'replaced', delay: 300 }));
+
+      act(() => first.result.current.open(true));
+      act(() => second.result.current.open());
+      act(() => first.result.current.close());
+      wait(1000);
+
+      expect(second.result.current.isOpen).toBe(true);
+
+      act(() => third.result.current.open());
+
+      expect(third.result.current.isOpen).toBe(true);
+      expect(second.result.current.isOpen).toBe(false);
+    });
+
+    it('a member that starts out open is closed when another opens', () => {
+      const first = renderHook(() => useHoverGroup({ group: 'initial', defaultOpen: true }));
+      const second = renderHook(() => useHoverGroup({ group: 'initial' }));
+
+      act(() => second.result.current.open());
+
+      expect(first.result.current.isOpen).toBe(false);
+      expect(second.result.current.isOpen).toBe(true);
+    });
+
+    it('a member that starts out open warms the group', () => {
+      renderHook(() => useHoverGroup({ group: 'warm-start', defaultOpen: true }));
+      const second = renderHook(() => useHoverGroup({ group: 'warm-start', delay: 300 }));
+
+      act(() => second.result.current.open());
+
+      expect(second.result.current.isOpen).toBe(true);
+    });
+
+    it('a member opened through its controlled prop is asked to close when another opens', () => {
+      const onOpenChange = vi.fn();
+      const first = renderHook(
+        ({ isOpen }) => useHoverGroup({ group: 'controlled-open', isOpen, onOpenChange }),
+        { initialProps: { isOpen: false } }
+      );
+      const second = renderHook(() => useHoverGroup({ group: 'controlled-open' }));
+
+      first.rerender({ isOpen: true });
+      act(() => second.result.current.open());
+
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(second.result.current.isOpen).toBe(true);
+    });
+
+    it('opening a member through its controlled prop closes the one that was open', () => {
+      const first = renderHook(() => useHoverGroup({ group: 'controlled-take' }));
+      const second = renderHook(
+        ({ isOpen }) => useHoverGroup({ group: 'controlled-take', isOpen }),
+        {
+          initialProps: { isOpen: false }
+        }
+      );
+
+      act(() => first.result.current.open());
+      second.rerender({ isOpen: true });
+
+      expect(first.result.current.isOpen).toBe(false);
+    });
+
     it('never has more than one open across many members', () => {
       const names = ['a', 'b', 'c', 'd', 'e'];
 
@@ -517,6 +584,52 @@ describe('useHoverGroup', () => {
       act(() => result.current.open());
 
       expect(result.current.isOpen).toBe(true);
+    });
+
+    it('stays a member of its group when its timing options change', () => {
+      const first = renderHook(
+        ({ cooldown }) => useHoverGroup({ group: 'retimed', cooldown, closeDelay: 200 }),
+        { initialProps: { cooldown: 150 } }
+      );
+      const second = renderHook(() => useHoverGroup({ group: 'retimed' }));
+
+      act(() => first.result.current.open());
+      first.rerender({ cooldown: 400 });
+      act(() => second.result.current.open());
+
+      expect(first.result.current.isOpen).toBe(false);
+      expect(second.result.current.isOpen).toBe(true);
+    });
+
+    it('keeps a pending close when its timing options change', () => {
+      const { result, rerender } = renderHook(
+        ({ cooldown }) => useHoverGroup({ group: 'retimed-close', cooldown, closeDelay: 200 }),
+        { initialProps: { cooldown: 150 } }
+      );
+
+      act(() => result.current.open());
+      act(() => result.current.close());
+      rerender({ cooldown: 400 });
+      wait(200);
+
+      expect(result.current.isOpen).toBe(false);
+    });
+
+    it('moves to the new group when its group changes while open', () => {
+      const first = renderHook(({ group }) => useHoverGroup({ group }), {
+        initialProps: { group: 'old-group' }
+      });
+      const inOld = renderHook(() => useHoverGroup({ group: 'old-group' }));
+      const inNew = renderHook(() => useHoverGroup({ group: 'new-group' }));
+
+      act(() => first.result.current.open());
+      first.rerender({ group: 'new-group' });
+
+      act(() => inOld.result.current.open());
+      expect(first.result.current.isOpen).toBe(true);
+
+      act(() => inNew.result.current.open());
+      expect(first.result.current.isOpen).toBe(false);
     });
 
     it('does not open or call back after it has unmounted', () => {

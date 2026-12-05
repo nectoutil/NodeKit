@@ -17,8 +17,18 @@ export interface UseSingleSelectionOptions {
   /** The key of the item that starts out selected (uncontrolled). */
   defaultSelectedKey?: Key | null;
 
-  /** Called with the key of an item when it is selected. */
-  onSelectionChange?: (key: Key) => void;
+  /**
+   * Called with the key of an item when it is selected, or with `null` when
+   * the selection is cleared.
+   */
+  onSelectionChange?: (key: Key | null) => void;
+
+  /**
+   * Whether one item must always stay selected. When true, toggling the
+   * selected item and clearing the selection do nothing.
+   * @default false
+   */
+  disallowEmptySelection?: boolean;
 
   /** Whether no item can be selected or focused. @default false */
   isDisabled?: boolean;

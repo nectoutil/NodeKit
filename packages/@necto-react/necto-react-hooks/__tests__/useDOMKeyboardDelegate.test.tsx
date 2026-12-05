@@ -137,6 +137,43 @@ describe('useDOMKeyboardDelegate', () => {
       expect(delegate.getKeyLeftOf?.('c')).toBe('a');
     });
 
+    it('moves on from an item that is itself disabled', () => {
+      const { delegate } = setup(
+        <>
+          <button data-key="a">Apple</button>
+          <button data-key="b" aria-disabled="true">
+            Banana
+          </button>
+          <button data-key="c">Cherry</button>
+        </>
+      );
+
+      expect(delegate.getKeyRightOf?.('b')).toBe('c');
+      expect(delegate.getKeyLeftOf?.('b')).toBe('a');
+    });
+
+    it('skips several disabled items in a row, and stops at the end', () => {
+      const { delegate } = setup(
+        <>
+          <button data-key="a">Apple</button>
+          <button data-key="b" disabled>
+            Banana
+          </button>
+          <button data-key="c" aria-disabled="true">
+            Cherry
+          </button>
+          <button data-key="d">Date</button>
+          <button data-key="e" disabled>
+            Elderberry
+          </button>
+        </>
+      );
+
+      expect(delegate.getKeyRightOf?.('a')).toBe('d');
+      expect(delegate.getKeyLeftOf?.('d')).toBe('a');
+      expect(delegate.getKeyRightOf?.('d')).toBeNull();
+    });
+
     it('skips items with the disabled attribute', () => {
       const { delegate } = setup(
         <>

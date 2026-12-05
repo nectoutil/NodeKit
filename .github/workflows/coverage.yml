@@ -89,7 +89,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          # A pull request from a fork is not checked out here: this workflow
+          # holds secrets, and the checkout action refuses a fork's commit in
+          # this context. The default branch gives nearly the same file list.
+          ref: ${{ github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_sha || '' }}
+          persist-credentials: false
 
       - name: Download coverage artifact
         uses: actions/download-artifact@v8

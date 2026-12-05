@@ -5,9 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/**
- * Options for the useDOMKeyboardDelegate hook.
- */
 export interface UseDOMKeyboardDelegateOptions {
   /**
    * A CSS selector for the items inside the container.
@@ -17,6 +14,9 @@ export interface UseDOMKeyboardDelegateOptions {
 
   /**
    * The attribute on each item that holds its key.
+   *
+   * `useCollectionNavigation` finds the item to focus by `data-key`, so keep
+   * the default when the delegate is used with it.
    * @default "data-key"
    */
   keyAttribute?: string;

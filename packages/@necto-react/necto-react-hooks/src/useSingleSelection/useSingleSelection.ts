@@ -10,10 +10,10 @@ import { useMemo, useRef, useState } from 'react';
 
 import { useEventCallback } from '../useEventCallback';
 
-import type { RefObject } from 'react';
 import type { Key } from '@necto/types';
 import type { EventCallback } from '../useEventCallback';
 import type { SelectionManager } from '@necto-react/types';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { UseSingleSelectionOptions } from './useSingleSelection.types';
 
 /**
@@ -32,6 +32,7 @@ export function useSingleSelection(options: UseSingleSelectionOptions = {}): Sel
     isDisabled,
     disabledKeys,
     defaultSelectedKey,
+    disallowEmptySelection,
     selectedKey: controlledKey,
 
     // Callbacks
@@ -39,7 +40,8 @@ export function useSingleSelection(options: UseSingleSelectionOptions = {}): Sel
     onSelectionChange
   } = mergeDefaults(options, {
     isDisabled: false,
-    defaultSelectedKey: null
+    defaultSelectedKey: null,
+    disallowEmptySelection: false
   });
 
   const [uncontrolledKey, setUncontrolledKey] = useState<Key | null>(defaultSelectedKey);
@@ -63,9 +65,32 @@ export function useSingleSelection(options: UseSingleSelectionOptions = {}): Sel
     onSelectionChange?.(key);
   });
 
+  const clear: EventCallback<[], void> = useEventCallback((): void => {
+    if (isDisabled || disallowEmptySelection || selectedKey == null) {
+      return;
+    }
+
+    if (controlledKey === undefined) {
+      setUncontrolledKey(null);
+    }
+
+    onSelectionChange?.(null);
+  });
+
+  const toggle: EventCallback<[key: Key], void> = useEventCallback((key: Key): void =>
+    key === selectedKey ? clear() : select(key)
+  );
+
+  const setRenderedFocusedKey: Dispatch<SetStateAction<Key | null>> = useState<Key | null>(null)[1];
+
   const setFocusedKey: EventCallback<[key: Key | null], void> = useEventCallback(
     (key: Key | null): void => {
+      if (key != null && (isDisabled || disabledSet.has(key))) {
+        return;
+      }
+
       focusedKeyRef.current = key;
+      setRenderedFocusedKey(key);
       onFocusChange?.(key);
     }
   );
@@ -87,14 +112,14 @@ export function useSingleSelection(options: UseSingleSelectionOptions = {}): Sel
       lastSelectedKey: selectedKey,
       selectedKeys: new Set<Key>(selectedKey == null ? [] : [selectedKey]),
       replaceSelection: select,
-      toggleSelection: select,
+      toggleSelection: toggle,
       extendSelection: select,
       selectAll: (): void => {},
-      clearSelection: (): void => {},
+      clearSelection: clear,
       isSelected: (key: Key): boolean => key === selectedKey,
       isDisabled: (key: Key): boolean => isDisabled || disabledSet.has(key),
       canSelectItem: (key: Key): boolean => !isDisabled && !disabledSet.has(key)
     }),
-    [select, isDisabled, selectedKey, disabledSet, setFocusedKey]
+    [clear, select, toggle, isDisabled, selectedKey, disabledSet, setFocusedKey]
   );
 }

@@ -215,6 +215,40 @@ describe('mergeDefaults', () => {
       expectTypeOf(result.label).toEqualTypeOf<string | null>();
     });
 
+    it('makes the rest optional when the source may be missing', () => {
+      const result = mergeDefaults(null as Options | null, { delay: 300 });
+
+      expectTypeOf(result.delay).toEqualTypeOf<number>();
+      expectTypeOf(result.id).toEqualTypeOf<string | undefined>();
+      expect(result.id).toBeUndefined();
+    });
+
+    it('keeps required keys required when the source is always there', () => {
+      const result = mergeDefaults({ id: 'a' } as Options, { delay: 300 });
+
+      expectTypeOf(result.id).toEqualTypeOf<string>();
+    });
+
+    it('keeps a key optional when its default is optional', () => {
+      const defaults: { delay?: number } = {};
+      const result = mergeDefaults({ id: 'a' } as Options, defaults);
+
+      expectTypeOf(result.delay).toEqualTypeOf<number | undefined>();
+      expect(result.delay).toBeUndefined();
+    });
+
+    it('leaves symbol keys out of the type, as they are not copied', () => {
+      const tag: unique symbol = Symbol('tag');
+      const source: { id: string; [tag]: () => number } = { id: 'a', [tag]: () => 1 };
+      const result = mergeDefaults(source, {});
+
+      expectTypeOf(result.id).toEqualTypeOf<string>();
+
+      // @ts-expect-error -- the symbol key is not part of the result
+      expect(result[tag]).toBeUndefined();
+      expect(tag in result).toBe(false);
+    });
+
     it('rejects a default for a key the object does not have', () => {
       // @ts-expect-error -- "dely" is not a key of Options
       mergeDefaults({ id: 'a' } as Options, { dely: 300 });

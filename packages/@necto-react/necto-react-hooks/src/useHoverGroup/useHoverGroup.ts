@@ -54,6 +54,8 @@ export function useHoverGroup(options: UseHoverGroupOptions = {}): UseHoverGroup
   const isOpen: boolean = isControlled ? (controlledOpen as boolean) : uncontrolledOpen;
 
   const latestOpen: RefObject<boolean> = useLatestRef<boolean>(isOpen);
+
+  const latestCooldown: RefObject<number> = useLatestRef<number>(cooldown);
   const closeTimer: RefObject<ReturnType<typeof setTimeout> | null> = useRef(null);
 
   const setOpen: EventCallback<[value: boolean], void> = useEventCallback(
@@ -88,7 +90,7 @@ export function useHoverGroup(options: UseHoverGroupOptions = {}): UseHoverGroup
         cancelWarmUp(shared);
       }
 
-      if (shared.isWarm) {
+      if (shared.isWarm && shared.members.has(id)) {
         cancelCooldown(shared);
 
         shared.cooldownTimer = setTimeout(
@@ -166,6 +168,23 @@ export function useHoverGroup(options: UseHoverGroupOptions = {}): UseHoverGroup
     }
   );
 
+  useEffect((): void => {
+    if (!isOpen) {
+      return;
+    }
+
+    const shared: HoverGroup = getGroup(group);
+
+    if (shared.members.has(id)) {
+      return;
+    }
+
+    claim();
+    cancelCooldown(shared);
+
+    shared.isWarm = true;
+  }, [id, group, isOpen, claim]);
+
   useEffect(() => {
     return (): void => {
       const shared: HoverGroup = getGroup(group);
@@ -187,10 +206,10 @@ export function useHoverGroup(options: UseHoverGroupOptions = {}): UseHoverGroup
         shared.cooldownTimer = setTimeout((): void => {
           shared.cooldownTimer = null;
           shared.isWarm = false;
-        }, cooldown);
+        }, latestCooldown.current);
       }
     };
-  }, [id, group, cooldown]);
+  }, [id, group, latestCooldown]);
 
   const { hoverProps } = useHover({
     isDisabled,

@@ -54,24 +54,76 @@ describe('useSingleSelection', () => {
       expect([...result.current.selectedKeys]).toEqual(['c']);
     });
 
-    it('toggling the selected item keeps it selected', () => {
-      const { result } = renderHook(() => useSingleSelection({ defaultSelectedKey: 'a' }));
-
-      act(() => result.current.toggleSelection('a'));
-
-      expect(result.current.isSelected('a')).toBe(true);
-    });
-
-    it('select all and clear do nothing', () => {
+    it('toggling the selected item clears the selection', () => {
       const onSelectionChange = vi.fn();
       const { result } = renderHook(() =>
         useSingleSelection({ defaultSelectedKey: 'a', onSelectionChange })
       );
 
+      act(() => result.current.toggleSelection('a'));
+
+      expect(result.current.selectedKeys.size).toBe(0);
+      expect(result.current.firstSelectedKey).toBeNull();
+      expect(onSelectionChange).toHaveBeenCalledWith(null);
+    });
+
+    it('clearSelection clears it and reports null', () => {
+      const onSelectionChange = vi.fn();
+      const { result } = renderHook(() =>
+        useSingleSelection({ defaultSelectedKey: 'a', onSelectionChange })
+      );
+
+      act(() => result.current.clearSelection());
+
+      expect(result.current.selectedKeys.size).toBe(0);
+      expect(onSelectionChange).toHaveBeenCalledWith(null);
+    });
+
+    it('clearing when nothing is selected does not report a change', () => {
+      const onSelectionChange = vi.fn();
+      const { result } = renderHook(() => useSingleSelection({ onSelectionChange }));
+
+      act(() => result.current.clearSelection());
+
+      expect(onSelectionChange).not.toHaveBeenCalled();
+    });
+
+    it('with disallowEmptySelection, toggling the selected item and clearing do nothing', () => {
+      const onSelectionChange = vi.fn();
+      const { result } = renderHook(() =>
+        useSingleSelection({
+          defaultSelectedKey: 'a',
+          disallowEmptySelection: true,
+          onSelectionChange
+        })
+      );
+
       act(() => {
-        result.current.selectAll();
+        result.current.toggleSelection('a');
         result.current.clearSelection();
       });
+
+      expect([...result.current.selectedKeys]).toEqual(['a']);
+      expect(onSelectionChange).not.toHaveBeenCalled();
+    });
+
+    it('with disallowEmptySelection, toggling another item still selects it', () => {
+      const { result } = renderHook(() =>
+        useSingleSelection({ defaultSelectedKey: 'a', disallowEmptySelection: true })
+      );
+
+      act(() => result.current.toggleSelection('b'));
+
+      expect([...result.current.selectedKeys]).toEqual(['b']);
+    });
+
+    it('select all does nothing', () => {
+      const onSelectionChange = vi.fn();
+      const { result } = renderHook(() =>
+        useSingleSelection({ defaultSelectedKey: 'a', onSelectionChange })
+      );
+
+      act(() => result.current.selectAll());
 
       expect([...result.current.selectedKeys]).toEqual(['a']);
       expect(onSelectionChange).not.toHaveBeenCalled();
@@ -100,6 +152,18 @@ describe('useSingleSelection', () => {
 
       rerender({ selectedKey: 'b' });
       expect(result.current.isSelected('b')).toBe(true);
+    });
+
+    it('a controlled clear reports null and waits for the new selectedKey', () => {
+      const onSelectionChange = vi.fn();
+      const { result } = renderHook(() =>
+        useSingleSelection({ selectedKey: 'a', onSelectionChange })
+      );
+
+      act(() => result.current.clearSelection());
+
+      expect(onSelectionChange).toHaveBeenCalledWith(null);
+      expect(result.current.isSelected('a')).toBe(true);
     });
 
     it('a null selectedKey means nothing is selected, and stays controlled', () => {
@@ -136,6 +200,18 @@ describe('useSingleSelection', () => {
       expect(result.current.isDisabled?.(2)).toBe(true);
     });
 
+    it('a disabled collection cannot be cleared', () => {
+      const onSelectionChange = vi.fn();
+      const { result } = renderHook(() =>
+        useSingleSelection({ defaultSelectedKey: 'a', isDisabled: true, onSelectionChange })
+      );
+
+      act(() => result.current.clearSelection());
+
+      expect(result.current.isSelected('a')).toBe(true);
+      expect(onSelectionChange).not.toHaveBeenCalled();
+    });
+
     it('isDisabled turns off every item', () => {
       const onSelectionChange = vi.fn();
       const { result } = renderHook(() =>
@@ -169,6 +245,46 @@ describe('useSingleSelection', () => {
 
       expect(manager.focusedKey).toBeNull();
       expect(onFocusChange).toHaveBeenLastCalledWith(null);
+    });
+
+    it('does not give focus to a disabled key, but still accepts null', () => {
+      const onFocusChange = vi.fn();
+      const { result } = renderHook(() =>
+        useSingleSelection({ disabledKeys: ['b'], onFocusChange })
+      );
+
+      act(() => result.current.setFocusedKey('a'));
+      act(() => result.current.setFocusedKey('b'));
+
+      expect(result.current.focusedKey).toBe('a');
+      expect(onFocusChange).toHaveBeenCalledTimes(1);
+
+      act(() => result.current.setFocusedKey(null));
+
+      expect(result.current.focusedKey).toBeNull();
+    });
+
+    it('gives no key focus while the whole collection is disabled', () => {
+      const { result } = renderHook(() => useSingleSelection({ isDisabled: true }));
+
+      act(() => result.current.setFocusedKey('a'));
+
+      expect(result.current.focusedKey).toBeNull();
+    });
+
+    it('re-renders when the focused key changes, so it can be read in render', () => {
+      let renders = 0;
+      const { result } = renderHook(() => {
+        renders += 1;
+
+        return useSingleSelection();
+      });
+      const before = renders;
+
+      act(() => result.current.setFocusedKey('b'));
+
+      expect(renders).toBeGreaterThan(before);
+      expect(result.current.focusedKey).toBe('b');
     });
 
     it('tracks whether the collection is focused', () => {
