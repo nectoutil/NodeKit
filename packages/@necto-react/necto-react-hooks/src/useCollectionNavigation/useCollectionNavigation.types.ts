@@ -1,14 +1,13 @@
-/**
+/*
  * Copyright (c) Corinvo, LLC. and affiliates.
  *
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
- *
  */
 
 import type { RefObject } from 'react';
-import type { DOMAttributes, SelectionManager, FocusStrategy } from '@necto-react/types';
 import type { Key, KeyboardDelegate } from '@necto/types';
+import type { DOMAttributes, FocusStrategy, SelectionManager } from '@necto-react/types';
 
 /** Direction for text/layout. */
 export type Direction = 'ltr' | 'rtl';
@@ -19,120 +18,161 @@ export type Orientation = 'horizontal' | 'vertical' | 'both';
 /** Behavior when Escape key is pressed. */
 export type EscapeBehavior = 'clearSelection' | 'none';
 
-/** Behavior for link items in the collection. */
-export type LinkBehavior = 'action' | 'selection' | 'override';
+/** Whether the items of the collection can be selected. */
+export type CollectionSelectionMode = 'none' | 'single';
 
+/**
+ * Options for the useCollectionNavigation hook.
+ */
 export interface UseCollectionNavigationOptions {
-  /**
-   * Manager for reading and updating selection state.
-   */
-  selectionManager: SelectionManager;
-
-  /**
-   * Delegate for keyboard navigation behavior.
-   */
-  keyboardDelegate: KeyboardDelegate;
-
-  /**
-   * Ref to the collection container element.
-   */
+  /** Ref to the element that contains the items. */
   ref: RefObject<HTMLElement | null>;
 
   /**
-   * Whether to auto-focus on mount.
-   * @default false
+   * Whether an item can be selected. With `"none"` the collection only moves
+   * focus.
+   * @default "single"
    */
-  autoFocus?: boolean | FocusStrategy;
+  selectionMode?: CollectionSelectionMode;
+
+  /** The key of the selected item (controlled). `null` means nothing is selected. */
+  selectedKey?: Key | null;
+
+  /** The key of the item that starts out selected (uncontrolled). */
+  defaultSelectedKey?: Key | null;
 
   /**
-   * Whether focus should wrap at ends.
-   * @default false
+   * Called with the key of an item when it becomes the selected one, or with
+   * `null` when the selection is cleared.
    */
-  shouldFocusWrap?: boolean;
+  onSelectionChange?: (key: Key | null) => void;
 
   /**
-   * Whether empty selection is disallowed. When this is not given, the
-   * selection manager's own `disallowEmptySelection` is used.
+   * Whether one item must always stay selected. When true, Escape does not
+   * clear the selection.
    * @default false
    */
   disallowEmptySelection?: boolean;
 
-  /**
-   * Whether Ctrl+A select all is disallowed.
-   * @default false
-   */
-  disallowSelectAll?: boolean;
+  /** Whether no item can be selected or focused. @default false */
+  isDisabled?: boolean;
+
+  /** The keys of the items that cannot be selected or focused. */
+  disabledKeys?: Iterable<Key>;
 
   /**
-   * Behavior when Escape is pressed.
-   * @default 'clearSelection'
+   * Which arrow keys move between items: left and right, up and down, or all
+   * four.
+   * @default "vertical"
    */
+  orientation?: Orientation;
+
+  /**
+   * The direction the items run in. In `"rtl"` the left arrow moves to the
+   * next item.
+   * @default "ltr"
+   */
+  direction?: Direction;
+
+  /** Whether moving past the last item goes to the first, and back. @default false */
+  loop?: boolean;
+
+  /** Whether typing moves focus to the item whose text starts with what was typed. @default true */
+  typeAhead?: boolean;
+
+  /** Whether an item is selected as soon as the arrow keys move focus to it. @default false */
+  selectOnFocus?: boolean;
+
+  /** Whether clicking an item selects it. @default true */
+  selectOnPress?: boolean;
+
+  /**
+   * Whether to move focus into the collection when it mounts: to the selected
+   * item, or to the first or last one.
+   * @default false
+   */
+  autoFocus?: boolean | FocusStrategy;
+
+  /** What the Escape key does. @default "clearSelection" */
   escapeBehavior?: EscapeBehavior;
 
   /**
-   * Whether to select items on focus.
-   * @default false
-   */
-  selectOnFocus?: boolean;
-
-  /**
-   * Whether type-ahead is disabled.
-   * @default false
-   */
-  disallowTypeAhead?: boolean;
-
-  /**
-   * Whether to use virtual focus (aria-activedescendant).
-   * @default false
-   */
-  shouldUseVirtualFocus?: boolean;
-
-  /**
-   * Whether Tab key navigation is allowed.
+   * Whether Tab moves between the items. By default the collection is a single
+   * tab stop and the arrow keys move inside it.
    * @default false
    */
   allowsTabNavigation?: boolean;
 
   /**
-   * Whether the collection is virtualized.
+   * Whether focus stays on the collection element, with the focused item
+   * tracked in state only, as `aria-activedescendant` patterns need.
    * @default false
    */
-  isVirtualized?: boolean;
+  shouldUseVirtualFocus?: boolean;
 
-  /**
-   * Ref to the scrollable container (defaults to ref).
-   */
+  /** Ref to the element that scrolls, when it is not the collection itself. */
   scrollRef?: RefObject<HTMLElement | null>;
 
-  /**
-   * Text direction for RTL support.
-   * @default 'ltr'
-   */
-  direction?: Direction;
+  /** Called with the key of the focused item when it changes. */
+  onFocusChange?: (key: Key | null) => void;
 
-  /**
-   * Orientation of the collection.
-   * @default 'vertical'
-   */
-  orientation?: Orientation;
-
-  /**
-   * Disabled keys in the collection.
-   */
-  disabledKeys?: Set<Key>;
-
-  /**
-   * Called when navigation occurs.
-   */
-  onNavigate?: (key: Key | null) => void;
-
-  /**
-   * Called when an item should be focused.
-   */
+  /** Called in place of focusing the item's element, to focus it another way. */
   onFocusItem?: (key: Key) => void;
+
+  /**
+   * Replaces how the next, previous, first and last item are found. By default
+   * the items are read from the DOM, in order, through `useDOMKeyboardDelegate`.
+   */
+  keyboardDelegate?: KeyboardDelegate;
+
+  /**
+   * Replaces the built-in selection and focus state. When this is given, the
+   * selection options above are ignored.
+   */
+  selectionManager?: SelectionManager;
 }
 
-export interface UseCollectionNavigationReturn {
-  /** Props to spread on the collection element. */
+/**
+ * The props for one item of a collection.
+ */
+export type CollectionItemProps = DOMAttributes & {
+  'data-key': string;
+};
+
+/**
+ * Return type for the useCollectionNavigation hook.
+ */
+export type UseCollectionNavigationReturn = Readonly<{
+  /** Props to spread on the element that contains the items. */
   collectionProps: DOMAttributes;
-}
+
+  /** Returns the props to spread on the item with this key. */
+  getItemProps: (key: Key) => CollectionItemProps;
+
+  /** The key of the selected item, or `null`. */
+  selectedKey: Key | null;
+
+  /** The key of the focused item, or `null`. */
+  focusedKey: Key | null;
+
+  /** Whether the item with this key is selected. */
+  isSelected: (key: Key) => boolean;
+
+  /** Whether the item with this key is disabled. */
+  isDisabled: (key: Key) => boolean;
+
+  /** Selects the item with this key. */
+  select: (key: Key) => void;
+
+  /** Clears the selection, unless an empty selection is disallowed. */
+  clearSelection: () => void;
+
+  /** Moves focus to the item with this key. */
+  focus: (key: Key) => void;
+
+  /** The selection manager in use: the built-in one, or the one passed in. */
+  selectionManager: SelectionManager;
+
+  /** The keyboard delegate in use: the built-in one, or the one passed in. */
+  keyboardDelegate: KeyboardDelegate;
+}>;

@@ -7,261 +7,366 @@
 
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { isCtrlKeyPressed, isMac } from '@necto/platform';
+import { isCtrlKeyPressed } from '@necto/platform';
 import { mergeProps, mergeDefaults } from '@necto/mergers';
-import { focusWithoutScrolling, scrollIntoView } from '@necto/dom';
+import { scrollIntoView, focusWithoutScrolling } from '@necto/dom';
+import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 
 import { useMount } from '../useMount';
 import { useUnmount } from '../useUnmount';
+import { useFocusWithin } from '../useFocusWithin';
 import { useEventListener } from '../useEventListener';
 import { useEventCallback } from '../useEventCallback';
+import { useDOMKeyboardDelegate } from '../useDOMKeyboardDelegate';
 
 import type {
+  CollectionItemProps,
   UseCollectionNavigationReturn,
   UseCollectionNavigationOptions
 } from './useCollectionNavigation.types';
-import type { Key } from '@necto/types';
-import type { FocusStrategy } from '@necto-react/types';
-import type { KeyboardEvent, FocusEvent, MouseEvent } from 'react';
+import type { Key, KeyboardDelegate } from '@necto/types';
+import type { RefObject, KeyboardEvent, FocusEvent, MouseEvent } from 'react';
+import type { DOMAttributes, FocusStrategy, SelectionManager } from '@necto-react/types';
+
+const TYPE_AHEAD_TIMEOUT: number = 500;
 
 /**
- * Handles keyboard navigation and selection for collections.
- * Supports lists, grids, tabs, menus, and other selectable collections.
+ * Adds keyboard navigation and optional selection to a collection.
+ *
+ * @param {UseCollectionNavigationOptions} options - Navigation and selection options.
+ * @returns {UseCollectionNavigationReturn} Collection props and navigation state.
  */
 export function useCollectionNavigation(
   options: UseCollectionNavigationOptions
 ): UseCollectionNavigationReturn {
   const {
     ref,
+    loop,
     autoFocus,
-    shouldFocusWrap,
-    scrollRef,
     direction,
+    scrollRef,
+    typeAhead,
+    isDisabled,
     orientation,
-    onNavigate,
-    onFocusItem,
+    disabledKeys,
     selectOnFocus,
+    selectOnPress,
+    selectionMode,
     escapeBehavior,
-    disallowSelectAll,
-    disallowTypeAhead,
+    defaultSelectedKey,
     allowsTabNavigation,
     shouldUseVirtualFocus,
     disallowEmptySelection,
-    selectionManager: manager,
-    keyboardDelegate: delegate
+    selectedKey: controlledKey,
+    keyboardDelegate: customDelegate,
+    selectionManager: customManager,
+
+    // Callbacks
+    onFocusItem,
+    onFocusChange,
+    onSelectionChange
   } = mergeDefaults(options, {
+    loop: false,
+    typeAhead: true,
+    autoFocus: false,
+    direction: 'ltr',
+    isDisabled: false,
     selectOnFocus: false,
-    isVirtualized: false,
-    shouldFocusWrap: false,
-    disallowSelectAll: false,
-    disallowTypeAhead: false,
-    autoFocus: false as const,
-    direction: 'ltr' as const,
+    selectOnPress: true,
+    orientation: 'vertical',
+    selectionMode: 'single',
+    defaultSelectedKey: null,
     allowsTabNavigation: false,
     shouldUseVirtualFocus: false,
-    orientation: 'vertical' as const,
-    escapeBehavior: 'clearSelection' as const,
-    disallowEmptySelection: options.selectionManager.disallowEmptySelection ?? false
+    escapeBehavior: 'clearSelection',
+    disallowEmptySelection: options.selectionManager?.disallowEmptySelection ?? false
   });
 
-  const effectiveScrollRef = scrollRef ?? ref;
-  const scrollPos = useRef<{ top: number; left: number }>({ top: 0, left: 0 });
-  const lastFocusedKey = useRef(manager.focusedKey);
-  const typeAheadBuffer = useRef<string>('');
-  const typeAheadTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isSelectable: boolean = selectionMode !== 'none';
+  const isControlled: boolean = controlledKey !== undefined;
 
-  const navigateToKey = useEventCallback(
-    (key: Key | null | undefined, e?: KeyboardEvent, childFocus?: FocusStrategy): void => {
-      if (key == null) return;
+  const [uncontrolledKey, setUncontrolledKey] = useState<Key | null>(defaultSelectedKey);
+  const ownSelectedKey: Key | null = !isSelectable
+    ? null
+    : isControlled
+      ? (controlledKey as Key | null)
+      : uncontrolledKey;
 
-      manager.setFocusedKey(key, childFocus);
-      onNavigate?.(key);
+  const isFocusedRef: RefObject<boolean> = useRef<boolean>(false);
+  const focusedKeyRef: RefObject<Key | null> = useRef<Key | null>(null);
+  const setRenderedFocusedKey = useState<Key | null>(null)[1];
 
-      if (e?.shiftKey && manager.selectionMode === 'multiple') {
-        manager.extendSelection(key);
-      } else if (selectOnFocus && !(isMac() ? e?.metaKey : e?.ctrlKey)) {
-        manager.replaceSelection(key);
-      }
-    }
+  const disabledSet: Set<Key> = useMemo((): Set<Key> => new Set(disabledKeys), [disabledKeys]);
+
+  const isOwnKeyDisabled = useCallback(
+    (key: Key): boolean => isDisabled || disabledSet.has(key),
+    [isDisabled, disabledSet]
   );
+
+  const selectOwn = useEventCallback((key: Key): void => {
+    if (!isSelectable || isOwnKeyDisabled(key) || key === ownSelectedKey) {
+      return;
+    }
+
+    if (!isControlled) {
+      setUncontrolledKey(key);
+    }
+
+    onSelectionChange?.(key);
+  });
+
+  const clearOwn = useEventCallback((): void => {
+    if (!isSelectable || isDisabled || disallowEmptySelection || ownSelectedKey == null) {
+      return;
+    }
+
+    if (!isControlled) {
+      setUncontrolledKey(null);
+    }
+
+    onSelectionChange?.(null);
+  });
+
+  const toggleOwn = useEventCallback((key: Key): void =>
+    key === ownSelectedKey ? clearOwn() : selectOwn(key)
+  );
+
+  const setOwnFocusedKey = useEventCallback((key: Key | null): void => {
+    if ((key != null && isOwnKeyDisabled(key)) || key === focusedKeyRef.current) {
+      return;
+    }
+
+    focusedKeyRef.current = key;
+    setRenderedFocusedKey(key);
+    onFocusChange?.(key);
+  });
+
+  const ownManager: SelectionManager = useMemo(
+    (): SelectionManager => ({
+      get focusedKey(): Key | null {
+        return focusedKeyRef.current;
+      },
+      get isFocused(): boolean {
+        return isFocusedRef.current;
+      },
+      setFocusedKey: setOwnFocusedKey,
+      setFocused: (isFocused: boolean): void => {
+        isFocusedRef.current = isFocused;
+      },
+      disallowEmptySelection,
+      selectionMode,
+      firstSelectedKey: ownSelectedKey,
+      lastSelectedKey: ownSelectedKey,
+      selectedKeys: new Set<Key>(ownSelectedKey == null ? [] : [ownSelectedKey]),
+      replaceSelection: selectOwn,
+      toggleSelection: toggleOwn,
+      extendSelection: selectOwn,
+      selectAll: (): void => {},
+      clearSelection: clearOwn,
+      isSelected: (key: Key): boolean => key === ownSelectedKey,
+      isDisabled: isOwnKeyDisabled,
+      canSelectItem: (key: Key): boolean => isSelectable && !isOwnKeyDisabled(key)
+    }),
+    [
+      clearOwn,
+      selectOwn,
+      toggleOwn,
+      selectionMode,
+      isSelectable,
+      ownSelectedKey,
+      isOwnKeyDisabled,
+      setOwnFocusedKey,
+      disallowEmptySelection
+    ]
+  );
+
+  const ownDelegate: KeyboardDelegate = useDOMKeyboardDelegate(ref, { direction });
+
+  const manager: SelectionManager = customManager ?? ownManager;
+  const delegate: KeyboardDelegate = customDelegate ?? ownDelegate;
+
+  const itemKeys: RefObject<Map<string, Key>> = useRef<Map<string, Key>>(new Map());
+
+  const resolveKey = (key: Key | null | undefined): Key | null =>
+    key == null ? null : (itemKeys.current.get(String(key)) ?? key);
+
+  const effectiveScrollRef: RefObject<HTMLElement | null> = scrollRef ?? ref;
+  const scrollPosition: RefObject<{ top: number; left: number }> = useRef({ top: 0, left: 0 });
+  const lastScrolledKey: RefObject<Key | null> = useRef<Key | null>(null);
+  const typeAheadText: RefObject<string> = useRef<string>('');
+  const typeAheadTimer: RefObject<ReturnType<typeof setTimeout> | null> = useRef(null);
+
+  const getItemElement = (key: Key): HTMLElement | null =>
+    ref.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(String(key))}"]`) ?? null;
 
   const focusItem = useEventCallback((key: Key): void => {
     if (onFocusItem) {
       onFocusItem(key);
+
       return;
     }
 
-    const element: HTMLElement | null =
-      ref.current?.querySelector<HTMLElement>(`[data-key="${key}"]`) ?? null;
+    const element: HTMLElement | null = getItemElement(key);
+
     if (element && !shouldUseVirtualFocus) {
       focusWithoutScrolling(element);
     }
   });
 
-  const onKeyDown = useEventCallback((e: KeyboardEvent): void => {
-    if (!disallowTypeAhead && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      if (typeAheadTimeout.current) {
-        clearTimeout(typeAheadTimeout.current);
+  const navigateTo = useEventCallback(
+    (target: Key | null | undefined, event?: KeyboardEvent): void => {
+      const key: Key | null = resolveKey(target);
+
+      if (key == null || manager.isDisabled?.(key)) {
+        return;
       }
 
-      typeAheadBuffer.current += e.key;
+      manager.setFocusedKey(key);
+      focusItem(key);
 
-      const key: Key | null =
-        delegate.getKeyForSearch?.(typeAheadBuffer.current, manager.focusedKey) ?? null;
-      if (key != null) {
-        e.preventDefault();
-        navigateToKey(key, e);
+      if (event?.shiftKey && manager.selectionMode === 'multiple') {
+        manager.extendSelection(key);
+      } else if (selectOnFocus && !(event && isCtrlKeyPressed(event))) {
+        manager.replaceSelection(key);
+      }
+    }
+  );
+
+  const getAdjacentKey = (
+    next: ((key: Key) => Key | null) | undefined,
+    fromStart: (() => Key | null) | undefined,
+    wrapTo: (() => Key | null) | undefined
+  ): Key | null => {
+    if (!next) {
+      return null;
+    }
+
+    const current: Key | null = manager.focusedKey;
+    const found: Key | null = current == null ? (fromStart?.() ?? null) : next(current);
+
+    return found == null && loop && current != null ? (wrapTo?.() ?? null) : found;
+  };
+
+  const onKeyDown = useEventCallback((event: KeyboardEvent): void => {
+    const first = delegate.getFirstKey?.bind(delegate);
+    const last = delegate.getLastKey?.bind(delegate);
+
+    const isRtl: boolean = direction === 'rtl';
+    const usesVertical: boolean = orientation !== 'horizontal';
+    const usesHorizontal: boolean = orientation !== 'vertical';
+
+    const isTyping: boolean =
+      event.key.length === 1 &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      (event.key !== ' ' || typeAheadText.current !== '');
+
+    if (typeAhead && isTyping && delegate.getKeyForSearch) {
+      if (typeAheadTimer.current) {
+        clearTimeout(typeAheadTimer.current);
       }
 
-      typeAheadTimeout.current = setTimeout((): void => {
-        typeAheadBuffer.current = '';
-      }, 500);
+      typeAheadText.current += event.key;
+      typeAheadTimer.current = setTimeout((): void => {
+        typeAheadText.current = '';
+      }, TYPE_AHEAD_TIMEOUT);
+
+      const match: Key | null = delegate.getKeyForSearch(typeAheadText.current, manager.focusedKey);
+
+      if (match != null) {
+        event.preventDefault();
+        navigateTo(match, event);
+      }
 
       return;
     }
 
-    const isRtl: boolean = direction === 'rtl';
+    let target: Key | null = null;
 
-    switch (e.key) {
+    switch (event.key) {
       case 'ArrowDown': {
-        if (delegate.getKeyBelow) {
-          let nextKey: Key | null =
-            manager.focusedKey != null
-              ? delegate.getKeyBelow(manager.focusedKey)
-              : (delegate.getFirstKey?.() ?? null);
-
-          if (nextKey == null && shouldFocusWrap) {
-            nextKey = delegate.getFirstKey?.() ?? null;
-          }
-
-          if (nextKey != null) {
-            e.preventDefault();
-            navigateToKey(nextKey, e);
-          }
+        if (usesVertical) {
+          target = getAdjacentKey(delegate.getKeyBelow?.bind(delegate), first, first);
         }
+
         break;
       }
 
       case 'ArrowUp': {
-        if (delegate.getKeyAbove) {
-          let nextKey: Key | null =
-            manager.focusedKey != null
-              ? delegate.getKeyAbove(manager.focusedKey)
-              : (delegate.getLastKey?.() ?? null);
-
-          if (nextKey == null && shouldFocusWrap) {
-            nextKey = delegate.getLastKey?.() ?? null;
-          }
-
-          if (nextKey != null) {
-            e.preventDefault();
-            navigateToKey(nextKey, e);
-          }
+        if (usesVertical) {
+          target = getAdjacentKey(delegate.getKeyAbove?.bind(delegate), last, last);
         }
-        break;
-      }
 
-      case 'ArrowLeft': {
-        if (delegate.getKeyLeftOf) {
-          let nextKey: Key | null =
-            manager.focusedKey != null ? delegate.getKeyLeftOf(manager.focusedKey) : null;
-
-          if (nextKey == null && shouldFocusWrap) {
-            nextKey = isRtl
-              ? (delegate.getFirstKey?.() ?? null)
-              : (delegate.getLastKey?.() ?? null);
-          }
-
-          if (nextKey != null) {
-            e.preventDefault();
-            navigateToKey(nextKey, e, isRtl ? 'first' : 'last');
-          }
-        }
         break;
       }
 
       case 'ArrowRight': {
-        if (delegate.getKeyRightOf) {
-          let nextKey: Key | null =
-            manager.focusedKey != null ? delegate.getKeyRightOf(manager.focusedKey) : null;
-
-          if (nextKey == null && shouldFocusWrap) {
-            nextKey = isRtl
-              ? (delegate.getLastKey?.() ?? null)
-              : (delegate.getFirstKey?.() ?? null);
-          }
-
-          if (nextKey != null) {
-            e.preventDefault();
-            navigateToKey(nextKey, e, isRtl ? 'last' : 'first');
-          }
+        if (usesHorizontal) {
+          target = isRtl
+            ? getAdjacentKey(delegate.getKeyRightOf?.bind(delegate), last, last)
+            : getAdjacentKey(delegate.getKeyRightOf?.bind(delegate), first, first);
         }
+
+        break;
+      }
+
+      case 'ArrowLeft': {
+        if (usesHorizontal) {
+          target = isRtl
+            ? getAdjacentKey(delegate.getKeyLeftOf?.bind(delegate), first, first)
+            : getAdjacentKey(delegate.getKeyLeftOf?.bind(delegate), last, last);
+        }
+
         break;
       }
 
       case 'Home': {
-        if (delegate.getFirstKey) {
-          e.preventDefault();
-          const firstKey: Key | null = delegate.getFirstKey();
-          manager.setFocusedKey(firstKey);
+        target = first?.() ?? null;
 
-          if (firstKey != null) {
-            if (isCtrlKeyPressed(e) && e.shiftKey && manager.selectionMode === 'multiple') {
-              manager.extendSelection(firstKey);
-            } else if (selectOnFocus) {
-              manager.replaceSelection(firstKey);
-            }
-          }
-        }
         break;
       }
 
       case 'End': {
-        if (delegate.getLastKey) {
-          e.preventDefault();
-          const lastKey: Key | null = delegate.getLastKey();
-          manager.setFocusedKey(lastKey);
+        target = last?.() ?? null;
 
-          if (lastKey != null) {
-            if (isCtrlKeyPressed(e) && e.shiftKey && manager.selectionMode === 'multiple') {
-              manager.extendSelection(lastKey);
-            } else if (selectOnFocus) {
-              manager.replaceSelection(lastKey);
-            }
-          }
-        }
         break;
       }
 
       case 'PageDown': {
-        if (delegate.getKeyPageBelow && manager.focusedKey != null) {
-          const nextKey: Key | null = delegate.getKeyPageBelow(manager.focusedKey);
-          if (nextKey != null) {
-            e.preventDefault();
-            navigateToKey(nextKey, e);
-          }
-        }
+        target =
+          manager.focusedKey == null
+            ? null
+            : (delegate.getKeyPageBelow?.(manager.focusedKey) ?? null);
+
         break;
       }
 
       case 'PageUp': {
-        if (delegate.getKeyPageAbove && manager.focusedKey != null) {
-          const nextKey: Key | null = delegate.getKeyPageAbove(manager.focusedKey);
-          if (nextKey != null) {
-            e.preventDefault();
-            navigateToKey(nextKey, e);
-          }
-        }
+        target =
+          manager.focusedKey == null
+            ? null
+            : (delegate.getKeyPageAbove?.(manager.focusedKey) ?? null);
+
         break;
       }
 
+      case 'Enter':
+      case ' ': {
+        if (manager.focusedKey != null) {
+          manager.replaceSelection(manager.focusedKey);
+        }
+
+        return;
+      }
+
       case 'a': {
-        if (isCtrlKeyPressed(e) && manager.selectionMode === 'multiple' && !disallowSelectAll) {
-          e.preventDefault();
+        if (isCtrlKeyPressed(event) && manager.selectionMode === 'multiple') {
+          event.preventDefault();
           manager.selectAll();
         }
-        break;
+
+        return;
       }
 
       case 'Escape': {
@@ -270,54 +375,66 @@ export function useCollectionNavigation(
           !disallowEmptySelection &&
           manager.selectedKeys.size > 0
         ) {
-          e.stopPropagation();
-          e.preventDefault();
+          event.stopPropagation();
+          event.preventDefault();
           manager.clearSelection();
         }
-        break;
+
+        return;
       }
 
       case 'Tab': {
-        if (!allowsTabNavigation && ref.current) {
-          if (e.shiftKey) {
-            ref.current.focus();
-          }
+        if (!allowsTabNavigation && event.shiftKey) {
+          ref.current?.focus();
         }
-        break;
+
+        return;
       }
+
+      default: {
+        return;
+      }
+    }
+
+    if (target != null) {
+      event.preventDefault();
+      navigateTo(target, event);
     }
   });
 
-  const onFocus = useEventCallback((e: FocusEvent): void => {
-    if (manager.isFocused) return;
-
+  const onFocusWithin = useEventCallback((event: FocusEvent): void => {
     manager.setFocused(true);
 
     if (manager.focusedKey == null) {
-      const relatedTarget = e.relatedTarget as Element | null;
+      const from = event.relatedTarget as Element | null;
+
       const isBackward: boolean =
-        relatedTarget != null &&
+        from != null &&
         Boolean(
-          e.currentTarget.compareDocumentPosition(relatedTarget) & Node.DOCUMENT_POSITION_FOLLOWING
+          event.currentTarget.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING
         );
 
-      let keyToFocus: Key | null = null;
+      const selected: Key | null = isBackward
+        ? (manager.lastSelectedKey ?? null)
+        : (manager.firstSelectedKey ?? null);
 
-      if (isBackward) {
-        keyToFocus = manager.lastSelectedKey ?? delegate.getLastKey?.() ?? null;
-      } else {
-        keyToFocus = manager.firstSelectedKey ?? delegate.getFirstKey?.() ?? null;
-      }
+      const fallback: Key | null = resolveKey(
+        isBackward ? delegate.getLastKey?.() : delegate.getFirstKey?.()
+      );
 
-      if (keyToFocus != null) {
-        manager.setFocusedKey(keyToFocus);
-        if (selectOnFocus && !manager.isSelected(keyToFocus)) {
-          manager.replaceSelection(keyToFocus);
+      const key: Key | null =
+        selected != null && !manager.isDisabled?.(selected) ? selected : fallback;
+
+      if (key != null) {
+        manager.setFocusedKey(key);
+
+        if (selectOnFocus && !manager.isSelected(key)) {
+          manager.replaceSelection(key);
         }
       }
     } else if (effectiveScrollRef.current) {
-      effectiveScrollRef.current.scrollTop = scrollPos.current.top;
-      effectiveScrollRef.current.scrollLeft = scrollPos.current.left;
+      effectiveScrollRef.current.scrollTop = scrollPosition.current.top;
+      effectiveScrollRef.current.scrollLeft = scrollPosition.current.left;
     }
 
     if (manager.focusedKey != null) {
@@ -325,26 +442,21 @@ export function useCollectionNavigation(
     }
   });
 
-  const onBlur = useEventCallback((e: FocusEvent): void => {
-    const relatedTarget = e.relatedTarget as HTMLElement | null;
-    const currentTarget = e.currentTarget as HTMLElement;
+  const { focusWithinProps } = useFocusWithin({
+    onFocusWithin,
+    onBlurWithin: (): void => manager.setFocused(false)
+  });
 
-    if (!currentTarget.contains(relatedTarget)) {
-      manager.setFocused(false);
+  const onMouseDown = useEventCallback((event: MouseEvent): void => {
+    if (effectiveScrollRef.current === event.target) {
+      event.preventDefault();
     }
   });
 
-  const onMouseDown = useEventCallback((e: MouseEvent): void => {
-    if (effectiveScrollRef.current === e.target) {
-      e.preventDefault();
-    }
-  });
-
-  // Track scroll position
   useEventListener(
     'scroll',
     (): void => {
-      scrollPos.current = {
+      scrollPosition.current = {
         top: effectiveScrollRef.current?.scrollTop ?? 0,
         left: effectiveScrollRef.current?.scrollLeft ?? 0
       };
@@ -353,69 +465,101 @@ export function useCollectionNavigation(
     { passive: true }
   );
 
-  // Auto-focus on mount
   useMount((): void => {
-    if (!autoFocus) return;
-
-    let focusedKey: Key | null = null;
-
-    if (autoFocus === 'first') {
-      focusedKey = delegate.getFirstKey?.() ?? null;
-    } else if (autoFocus === 'last') {
-      focusedKey = delegate.getLastKey?.() ?? null;
+    if (!autoFocus) {
+      return;
     }
 
-    if (manager.selectedKeys.size > 0) {
-      for (const key of manager.selectedKeys) {
-        if (manager.canSelectItem?.(key) !== false) {
-          focusedKey = key;
-          break;
-        }
-      }
-    }
+    const strategy: FocusStrategy | true = autoFocus;
+
+    const selected: Key | undefined = [...manager.selectedKeys].find(
+      (key: Key): boolean => manager.canSelectItem?.(key) !== false
+    );
+
+    const key: Key | null =
+      selected ??
+      resolveKey(strategy === 'last' ? delegate.getLastKey?.() : delegate.getFirstKey?.());
 
     manager.setFocused(true);
-    manager.setFocusedKey(focusedKey);
 
-    if (focusedKey == null && !shouldUseVirtualFocus && ref.current) {
-      ref.current.focus();
+    if (key == null) {
+      ref.current?.focus();
+
+      return;
     }
+
+    manager.setFocusedKey(key);
+    focusItem(key);
   });
 
-  useEffect((): void => {
-    if (!manager.isFocused || manager.focusedKey == null) return;
-    if (manager.focusedKey === lastFocusedKey.current) return;
+  const focusedKey: Key | null = manager.focusedKey;
 
-    const element: HTMLElement | null =
-      ref.current?.querySelector<HTMLElement>(`[data-key="${manager.focusedKey}"]`) ?? null;
+  useEffect((): void => {
+    if (!manager.isFocused || focusedKey == null || focusedKey === lastScrolledKey.current) {
+      return;
+    }
+
+    const element: HTMLElement | null = getItemElement(focusedKey);
+
     if (element && effectiveScrollRef.current) {
       scrollIntoView(effectiveScrollRef.current, element);
     }
 
-    lastFocusedKey.current = manager.focusedKey;
-  }, [manager.isFocused, manager.focusedKey, ref, effectiveScrollRef]);
+    lastScrolledKey.current = focusedKey;
+  });
 
   useUnmount((): void => {
-    if (typeAheadTimeout.current) {
-      clearTimeout(typeAheadTimeout.current);
+    if (typeAheadTimer.current) {
+      clearTimeout(typeAheadTimer.current);
     }
   });
 
-  // Compute tabIndex
-  const tabIndex: number | undefined = shouldUseVirtualFocus
-    ? undefined
-    : manager.focusedKey == null
-      ? 0
-      : -1;
+  const selectedKey: Key | null = manager.firstSelectedKey ?? null;
+
+  const tabbableKey: Key | null = focusedKey ?? selectedKey;
+
+  const isKeyDisabled = (key: Key): boolean => manager.isDisabled?.(key) ?? false;
+
+  const getItemProps = (key: Key): CollectionItemProps => {
+    const isItemDisabled: boolean = isKeyDisabled(key);
+
+    itemKeys.current.set(String(key), key);
+
+    return {
+      'data-key': String(key),
+      'aria-disabled': isItemDisabled || undefined,
+      tabIndex: shouldUseVirtualFocus ? undefined : key === tabbableKey ? 0 : -1,
+      onFocus: (): void => {
+        if (!isItemDisabled) {
+          manager.setFocusedKey(key);
+        }
+      },
+      onClick: (): void => {
+        if (selectOnPress && !isItemDisabled) {
+          manager.replaceSelection(key);
+        }
+      }
+    };
+  };
+
+  const collectionProps: DOMAttributes = mergeProps(focusWithinProps, {
+    onKeyDown,
+    onMouseDown,
+    'data-orientation': orientation,
+    tabIndex: shouldUseVirtualFocus ? undefined : focusedKey == null ? 0 : -1
+  });
 
   return {
-    collectionProps: mergeProps({
-      onKeyDown,
-      onFocus,
-      onBlur,
-      onMouseDown,
-      tabIndex,
-      'data-orientation': orientation
-    })
-  };
+    focusedKey,
+    selectedKey,
+    getItemProps,
+    collectionProps,
+    isDisabled: isKeyDisabled,
+    selectionManager: manager,
+    keyboardDelegate: delegate,
+    focus: (key: Key): void => navigateTo(key),
+    isSelected: (key: Key): boolean => manager.isSelected(key),
+    select: (key: Key): void => manager.replaceSelection(key),
+    clearSelection: (): void => manager.clearSelection()
+  } satisfies UseCollectionNavigationReturn;
 }

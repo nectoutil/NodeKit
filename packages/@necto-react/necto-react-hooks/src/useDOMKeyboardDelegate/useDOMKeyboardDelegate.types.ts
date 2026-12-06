@@ -22,6 +22,13 @@ export interface UseDOMKeyboardDelegateOptions {
   keyAttribute?: string;
 
   /**
+   * The direction the items run in. In a right-to-left layout the next item
+   * is on the left, so "right of" and "left of" swap.
+   * @default "ltr"
+   */
+  direction?: 'ltr' | 'rtl';
+
+  /**
    * Whether an item is skipped. By default an item is skipped when it has
    * `aria-disabled="true"` or the `disabled` attribute.
    */

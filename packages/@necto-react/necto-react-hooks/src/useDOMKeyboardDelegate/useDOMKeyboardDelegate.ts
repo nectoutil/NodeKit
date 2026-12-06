@@ -20,10 +20,6 @@ import type { UseDOMKeyboardDelegateOptions } from './useDOMKeyboardDelegate.typ
  * element, in the order they appear in the DOM. Pass the result to
  * `useCollectionNavigation`.
  *
- * The items are read each time a key is asked for, so items that are added,
- * removed or reordered need no registration. Every key it returns is a string,
- * because it is read from an attribute.
- *
  * @param {RefObject<HTMLElement | null>} ref - The element that contains the items.
  * @param {UseDOMKeyboardDelegateOptions} [options] - How items are found and which are skipped.
  * @returns {KeyboardDelegate} A delegate that moves to the next, previous, first and last item, and finds an item by its text.
@@ -32,9 +28,10 @@ export function useDOMKeyboardDelegate(
   ref: RefObject<HTMLElement | null>,
   options: UseDOMKeyboardDelegateOptions = {}
 ): KeyboardDelegate {
-  const { itemSelector, keyAttribute, isItemDisabled } = mergeDefaults(options, {
-    itemSelector: '[data-key]',
-    keyAttribute: 'data-key'
+  const { direction, itemSelector, keyAttribute, isItemDisabled } = mergeDefaults(options, {
+    direction: 'ltr',
+    keyAttribute: 'data-key',
+    itemSelector: '[data-key]'
   });
 
   const isDisabled: EventCallback<[item: HTMLElement], boolean> = useEventCallback(
@@ -78,8 +75,8 @@ export function useDOMKeyboardDelegate(
     return {
       getKeyBelow: (key: Key): Key | null => getAdjacent(key, 1),
       getKeyAbove: (key: Key): Key | null => getAdjacent(key, -1),
-      getKeyRightOf: (key: Key): Key | null => getAdjacent(key, 1),
-      getKeyLeftOf: (key: Key): Key | null => getAdjacent(key, -1),
+      getKeyRightOf: (key: Key): Key | null => getAdjacent(key, direction === 'rtl' ? -1 : 1),
+      getKeyLeftOf: (key: Key): Key | null => getAdjacent(key, direction === 'rtl' ? 1 : -1),
       getFirstKey: (): Key | null => getKeys()[0] ?? null,
       getLastKey: (): Key | null => getKeys().at(-1) ?? null,
       getKeyForSearch: (search: string, fromKey?: Key | null): Key | null => {
@@ -108,5 +105,5 @@ export function useDOMKeyboardDelegate(
         return null;
       }
     };
-  }, [ref, itemSelector, keyAttribute, isDisabled]);
+  }, [ref, direction, itemSelector, keyAttribute, isDisabled]);
 }

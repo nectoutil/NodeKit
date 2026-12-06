@@ -7,12 +7,8 @@
 
 import { useRef } from 'react';
 import { describe, it, expect } from 'vitest';
-import { fireEvent, render, renderHook, screen } from '@testing-library/react';
-import {
-  useSingleSelection,
-  useDOMKeyboardDelegate,
-  useCollectionNavigation
-} from '@necto-react/hooks';
+import { render, renderHook } from '@testing-library/react';
+import { useDOMKeyboardDelegate } from '@necto-react/hooks';
 
 import type { ReactElement, ReactNode } from 'react';
 import type { KeyboardDelegate } from '@necto/types';
@@ -350,134 +346,14 @@ describe('useDOMKeyboardDelegate', () => {
     });
   });
 
-  describe('with useSingleSelection and useCollectionNavigation', () => {
-    function Segmented({
-      disabledKeys,
-      mustSelect,
-      navigationMustSelect
-    }: {
-      disabledKeys?: string[];
-      mustSelect?: boolean;
-      navigationMustSelect?: boolean;
-    }): ReactElement {
-      const ref = useRef<HTMLDivElement>(null);
-      const selectionManager = useSingleSelection({
-        defaultSelectedKey: 'day',
-        disabledKeys,
-        disallowEmptySelection: mustSelect
-      });
-      const keyboardDelegate = useDOMKeyboardDelegate(ref);
+  describe('direction', () => {
+    it('swaps right and left in a right-to-left layout, and leaves above and below alone', () => {
+      const { delegate } = setup(ITEMS, { direction: 'rtl' });
 
-      const { collectionProps } = useCollectionNavigation({
-        ref,
-        selectionManager,
-        keyboardDelegate,
-        selectOnFocus: true,
-        shouldFocusWrap: true,
-        disallowTypeAhead: true,
-        orientation: 'horizontal',
-        disallowEmptySelection: navigationMustSelect
-      });
-
-      return (
-        <div ref={ref} role="radiogroup" {...collectionProps} data-testid="group">
-          {['day', 'week', 'month'].map((key) => (
-            <button
-              key={key}
-              data-key={key}
-              role="radio"
-              aria-checked={selectionManager.isSelected(key)}
-              aria-disabled={disabledKeys?.includes(key) || undefined}
-            >
-              {key}
-            </button>
-          ))}
-        </div>
-      );
-    }
-
-    const checked = (): string[] =>
-      screen
-        .getAllByRole('radio')
-        .filter((item) => item.getAttribute('aria-checked') === 'true')
-        .map((item) => item.textContent ?? '');
-
-    const press = (key: string): boolean =>
-      fireEvent.keyDown(document.activeElement ?? screen.getByTestId('group'), { key });
-
-    it('arrow keys move the selection through the items', () => {
-      render(<Segmented />);
-      screen.getByText('day').focus();
-
-      press('ArrowRight');
-      expect(checked()).toEqual(['week']);
-
-      press('ArrowRight');
-      expect(checked()).toEqual(['month']);
-
-      press('ArrowLeft');
-      expect(checked()).toEqual(['week']);
-    });
-
-    it('wraps from the last item to the first, and back', () => {
-      render(<Segmented />);
-      screen.getByText('day').focus();
-
-      press('ArrowLeft');
-      expect(checked()).toEqual(['month']);
-
-      press('ArrowRight');
-      expect(checked()).toEqual(['day']);
-    });
-
-    it('Home and End go to the first and last item', () => {
-      render(<Segmented />);
-      screen.getByText('day').focus();
-
-      press('End');
-      expect(checked()).toEqual(['month']);
-
-      press('Home');
-      expect(checked()).toEqual(['day']);
-    });
-
-    it('Escape clears the selection when an empty selection is allowed', () => {
-      render(<Segmented />);
-      screen.getByText('day').focus();
-
-      const wasNotCancelled = press('Escape');
-
-      expect(checked()).toEqual([]);
-      expect(wasNotCancelled).toBe(false);
-    });
-
-    it('Escape is left alone when the selection manager disallows an empty selection', () => {
-      render(<Segmented mustSelect />);
-      screen.getByText('day').focus();
-
-      const wasNotCancelled = press('Escape');
-
-      expect(checked()).toEqual(['day']);
-      expect(wasNotCancelled).toBe(true);
-    });
-
-    it('the option on useCollectionNavigation overrides the selection manager', () => {
-      render(<Segmented navigationMustSelect />);
-      screen.getByText('day').focus();
-
-      const wasNotCancelled = press('Escape');
-
-      expect(checked()).toEqual(['day']);
-      expect(wasNotCancelled).toBe(true);
-    });
-
-    it('skips a disabled item', () => {
-      render(<Segmented disabledKeys={['week']} />);
-      screen.getByText('day').focus();
-
-      press('ArrowRight');
-
-      expect(checked()).toEqual(['month']);
+      expect(delegate.getKeyRightOf?.('b')).toBe('a');
+      expect(delegate.getKeyLeftOf?.('b')).toBe('c');
+      expect(delegate.getKeyBelow?.('b')).toBe('c');
+      expect(delegate.getKeyAbove?.('b')).toBe('a');
     });
   });
 });
