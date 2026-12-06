@@ -1,5 +1,11 @@
 # @necto-react/types
 
+## 2.7.0
+
+### Minor Changes
+
+- 0d9607d: `SelectionManager` has a new optional `disallowEmptySelection` field. `useSingleSelection` sets it, and `useCollectionNavigation` now uses it as the default for its own `disallowEmptySelection` option, so the rule only has to be given once. Passing the option to `useCollectionNavigation` still overrides it.
+
 ## 2.6.0
 
 ### Minor Changes

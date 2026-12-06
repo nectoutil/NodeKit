@@ -1,5 +1,23 @@
 # @necto-react/hooks
 
+## 2.31.0
+
+### Minor Changes
+
+- 0d9607d: Added two hooks for building keyboard-navigable collections with `useCollectionNavigation`. `useSingleSelection` builds the selection manager for a collection in which at most one item is selected, controlled or uncontrolled, with disabled keys and focus tracking. `useDOMKeyboardDelegate` builds a keyboard delegate from the items found inside an element, in DOM order, skipping disabled items and supporting search by text. `useSingleSelection` supports clearing the selection, reporting `null`, unless `disallowEmptySelection` is set.
+- 0d9607d: `@necto-react/hooks` no longer re-exports `KeyboardDelegate`, `SelectionManager`, `SelectionMode` and `FocusStrategy`. Import `KeyboardDelegate` from `@necto/types`, and the other three from `@necto-react/types`, which is where they are defined.
+- 0d9607d: Added `useMount`, which runs a function once after the component has mounted, as the counterpart to `useUnmount`. `useCollectionNavigation` now uses it, along with `useUnmount`, `useEventListener` and `useEventCallback`, in place of hand-written effects and callbacks; its behaviour is unchanged.
+
+### Patch Changes
+
+- 0d9607d: Fixed three problems in `useHoverGroup`. A member that starts out open, or is opened through its controlled `isOpen` prop, now takes the group's open slot, so opening another member closes it. A member that has been replaced by another can no longer cool the group down with a late `close()`. Changing `cooldown` while a member is mounted no longer removes it from its group.
+- 0d9607d: `SelectionManager` has a new optional `disallowEmptySelection` field. `useSingleSelection` sets it, and `useCollectionNavigation` now uses it as the default for its own `disallowEmptySelection` option, so the rule only has to be given once. Passing the option to `useCollectionNavigation` still overrides it.
+- Updated dependencies [0d9607d]
+- Updated dependencies [0d9607d]
+- Updated dependencies [0d9607d]
+  - @necto/mergers@1.6.1
+  - @necto-react/types@2.7.0
+
 ## 2.30.0
 
 ### Minor Changes
