@@ -11,6 +11,10 @@
  * Merges objects, chaining event handlers and letting later values override earlier ones.
  * The final `children` value is used.
  *
+ * A property whose name starts with `on` and whose value is a function is
+ * chained, and the chained handler takes precedence over any non-function
+ * value for the same property, such as a later `onClick: undefined`.
+ *
  * @param listOfObjects - The objects to merge.
  * @returns The merged object.
  */

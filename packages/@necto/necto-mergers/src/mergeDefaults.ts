@@ -21,9 +21,19 @@ import type { DefaultsFor, WithDefaults } from './types';
  * @returns A new object containing the merged values.
  */
 export function mergeDefaults<T extends object, const D extends DefaultsFor<T, D>>(
+  source: T,
+  defaults: D
+): WithDefaults<T, D>;
+
+export function mergeDefaults<T extends object, const D extends DefaultsFor<T, D>>(
   source: T | null | undefined,
   defaults: D
-): WithDefaults<T, D> {
+): WithDefaults<Partial<T>, D>;
+
+export function mergeDefaults<T extends object, const D extends DefaultsFor<T, D>>(
+  source: T | null | undefined,
+  defaults: D
+): WithDefaults<Partial<T>, D> {
   const result: Record<string, unknown> = { ...defaults };
 
   if (source) {
@@ -37,5 +47,5 @@ export function mergeDefaults<T extends object, const D extends DefaultsFor<T, D
     }
   }
 
-  return result as WithDefaults<T, D>;
+  return result as WithDefaults<Partial<T>, D>;
 }

@@ -10,10 +10,6 @@ import type { RefObject } from 'react';
 import type { DOMAttributes, SelectionManager, FocusStrategy } from '@necto-react/types';
 import type { Key, KeyboardDelegate } from '@necto/types';
 
-// Re-export for convenience
-export type { KeyboardDelegate } from '@necto/types';
-export type { SelectionManager, SelectionMode, FocusStrategy } from '@necto-react/types';
-
 /** Direction for text/layout. */
 export type Direction = 'ltr' | 'rtl';
 
@@ -26,9 +22,6 @@ export type EscapeBehavior = 'clearSelection' | 'none';
 /** Behavior for link items in the collection. */
 export type LinkBehavior = 'action' | 'selection' | 'override';
 
-/**
- * Options for useCollectionNavigation hook.
- */
 export interface UseCollectionNavigationOptions {
   /**
    * Manager for reading and updating selection state.
@@ -58,7 +51,8 @@ export interface UseCollectionNavigationOptions {
   shouldFocusWrap?: boolean;
 
   /**
-   * Whether empty selection is disallowed.
+   * Whether empty selection is disallowed. When this is not given, the
+   * selection manager's own `disallowEmptySelection` is used.
    * @default false
    */
   disallowEmptySelection?: boolean;
@@ -138,9 +132,6 @@ export interface UseCollectionNavigationOptions {
   onFocusItem?: (key: Key) => void;
 }
 
-/**
- * Return value from useCollectionNavigation hook.
- */
 export interface UseCollectionNavigationReturn {
   /** Props to spread on the collection element. */
   collectionProps: DOMAttributes;

@@ -7,11 +7,13 @@
 
 // oxlint-disable typescript/no-non-null-assertion -- Intentional non-null assertion for event targets.
 
+import { useRef, useCallback } from 'react';
 import { mergeDefaults } from '@necto/mergers';
-import { useRef, useCallback, useEffect } from 'react';
 
+import { useUnmount } from '../useUnmount';
 import { DEFAULT_LONG_PRESS_THRESHOLD } from './constants';
 
+import type { RefObject } from 'react';
 import type { PointerType } from '@necto/types';
 import type { LongPressEvent, UseLongPressOptions, UseLongPressReturn } from './useLongPress.types';
 
@@ -31,10 +33,12 @@ export function useLongPress(options: UseLongPressOptions = {}): UseLongPressRet
     threshold: DEFAULT_LONG_PRESS_THRESHOLD
   });
 
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pointerTypeRef = useRef<PointerType | null>(null);
-  const targetRef = useRef<EventTarget | null>(null);
-  const didFireRef = useRef<boolean>(false);
+  const didFireRef: RefObject<boolean> = useRef<boolean>(false);
+  const targetRef: RefObject<EventTarget | null> = useRef<EventTarget | null>(null);
+  const pointerTypeRef: RefObject<PointerType | null> = useRef<PointerType | null>(null);
+  const timeoutRef: RefObject<ReturnType<typeof setTimeout> | null> = useRef<ReturnType<
+    typeof setTimeout
+  > | null>(null);
 
   const cancelTimeout = useCallback((): void => {
     if (timeoutRef.current) {
@@ -43,8 +47,7 @@ export function useLongPress(options: UseLongPressOptions = {}): UseLongPressRet
     }
   }, []);
 
-  // Cleanup on unmount
-  useEffect(() => cancelTimeout, [cancelTimeout]);
+  useUnmount(cancelTimeout);
 
   const createEvent = useCallback(
     (type: LongPressEvent['type']): LongPressEvent => ({
@@ -57,10 +60,13 @@ export function useLongPress(options: UseLongPressOptions = {}): UseLongPressRet
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent): void => {
-      if (isDisabled || e.button !== 0) return;
+      if (isDisabled || e.button !== 0) {
+        return;
+      }
 
-      // Only handle touch and pen for long press (not mouse)
-      if (e.pointerType === 'mouse') return;
+      if (e.pointerType === 'mouse') {
+        return;
+      }
 
       pointerTypeRef.current = e.pointerType as PointerType;
       targetRef.current = e.currentTarget;
@@ -71,9 +77,12 @@ export function useLongPress(options: UseLongPressOptions = {}): UseLongPressRet
       timeoutRef.current = setTimeout((): void => {
         didFireRef.current = true;
 
-        // Dispatch pointercancel to prevent other interactions
         const target = e.currentTarget as HTMLElement;
-        target?.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
+        target?.dispatchEvent(
+          new PointerEvent('pointercancel', {
+            bubbles: true
+          })
+        );
 
         onLongPress?.(createEvent('longpress'));
 
@@ -107,15 +116,11 @@ export function useLongPress(options: UseLongPressOptions = {}): UseLongPressRet
     targetRef.current = null;
   }, [cancelTimeout, onLongPressEnd, createEvent]);
 
-  // Prevent context menu on long press for touch devices
   const onContextMenu = useCallback((e: React.MouseEvent): void => {
     if (didFireRef.current) {
       e.preventDefault();
     }
   }, []);
-
-  // Only add accessibility description if long press is enabled and has a handler
-  const shouldAddDescription: boolean = !isDisabled && !!onLongPress && !!accessibilityDescription;
 
   const longPressProps: UseLongPressReturn['longPressProps'] = isDisabled
     ? {}
@@ -124,10 +129,14 @@ export function useLongPress(options: UseLongPressOptions = {}): UseLongPressRet
         onPointerUp,
         onPointerCancel,
         onContextMenu,
-        ...(shouldAddDescription && {
-          'aria-description': accessibilityDescription
-        })
+        ...(!isDisabled &&
+          !!onLongPress &&
+          !!accessibilityDescription && {
+            'aria-description': accessibilityDescription
+          })
       };
 
-  return { longPressProps };
+  return {
+    longPressProps
+  };
 }

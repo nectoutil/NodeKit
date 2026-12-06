@@ -69,6 +69,9 @@ jobs:
           directory: test-results
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
+          override_commit: ${{ github.event.workflow_run.head_sha }}
+          override_branch: ${{ github.event.workflow_run.head_branch }}
+          override_pr: ${{ github.event.workflow_run.pull_requests[0].number }}
 
   upload-coverage:
     name: Upload coverage (${{ matrix.flag }})
@@ -83,6 +86,15 @@ jobs:
         include: ${{ fromJson(needs.discover-coverage.outputs.matrix) }}
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # A pull request from a fork is not checked out here: this workflow
+          # holds secrets, and the checkout action refuses a fork's commit in
+          # this context. The default branch gives nearly the same file list.
+          ref: ${{ github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_sha || '' }}
+          persist-credentials: false
+
       - name: Download coverage artifact
         uses: actions/download-artifact@v8
         with:
@@ -99,3 +111,6 @@ jobs:
           disable_search: true
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
+          override_commit: ${{ github.event.workflow_run.head_sha }}
+          override_branch: ${{ github.event.workflow_run.head_branch }}
+          override_pr: ${{ github.event.workflow_run.pull_requests[0].number }}
