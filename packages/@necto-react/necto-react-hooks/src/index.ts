@@ -24,6 +24,7 @@ export * from './useMount';
 export * from './useUnmount';
 export * from './useKeyboard';
 export * from './useMounted';
+export * from './useSafeArea';
 export * from './usePress';
 export * from './useRenderer';
 export * from './useSlottedContext';

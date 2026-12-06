@@ -6,8 +6,9 @@
  *
  */
 
+export * from './geometry';
 export * from './arithmetic';
 export * from './percentage';
 export * from './statistics';
 
-export type { Percentage } from './types';
+export type { Point, Percentage } from './types';
