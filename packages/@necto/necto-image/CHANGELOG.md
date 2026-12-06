@@ -1,5 +1,11 @@
 # @necto/image
 
+## 1.0.30
+
+### Patch Changes
+
+- @necto/dom@1.15.1
+
 ## 1.0.29
 
 ### Patch Changes

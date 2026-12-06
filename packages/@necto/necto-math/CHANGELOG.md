@@ -1,5 +1,11 @@
 # @necto/math
 
+## 1.2.0
+
+### Minor Changes
+
+- 91ab8eb: Added two geometry functions and a `Point` type. `convexHull` returns the smallest convex polygon around a set of points, as its corners in order. `isPointInPolygon` tells whether a point lies inside a polygon, convex or not.
+
 ## 1.1.1
 
 ### Patch Changes
