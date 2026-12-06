@@ -8,10 +8,11 @@
 export { useCollectionNavigation } from './useCollectionNavigation';
 
 export type {
-  UseCollectionNavigationOptions,
-  UseCollectionNavigationReturn,
   Direction,
   Orientation,
   EscapeBehavior,
-  LinkBehavior
+  CollectionItemProps,
+  CollectionSelectionMode,
+  UseCollectionNavigationReturn,
+  UseCollectionNavigationOptions
 } from './useCollectionNavigation.types';

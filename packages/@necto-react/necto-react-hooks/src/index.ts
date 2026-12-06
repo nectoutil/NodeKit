@@ -43,7 +43,6 @@ export * from './useOverflow';
 export * from './useLongPress';
 export * from './useAnimation';
 export * from './useCollectionNavigation';
-export * from './useSingleSelection';
 export * from './useDOMKeyboardDelegate';
 export * from './useFormState';
 export * from './useEventListener';
