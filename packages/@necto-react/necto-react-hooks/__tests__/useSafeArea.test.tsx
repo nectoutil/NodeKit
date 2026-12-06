@@ -21,7 +21,8 @@ interface FixtureProps {
   onRender?: (area: UseSafeAreaReturn) => void;
 }
 
-// A 40px wide button at the top, and a 200px wide panel 60px below it.
+// A 40px wide button at the top, and a 200px wide panel 60px below it. The
+// button's own box styles are reset, so it is the same size in every browser.
 function Fixture({
   onEnter,
   onLeave = () => {},
@@ -46,7 +47,19 @@ function Fixture({
       <button
         ref={buttonRef}
         data-testid="button"
-        style={{ position: 'fixed', left: 180, top: 100, width: 40, height: 20, padding: 0 }}
+        style={{
+          position: 'fixed',
+          left: 180,
+          top: 100,
+          width: 40,
+          height: 20,
+          margin: 0,
+          border: 0,
+          padding: 0,
+          minHeight: 0,
+          appearance: 'none',
+          boxSizing: 'border-box'
+        }}
       >
         <span data-testid="label">B</span>
       </button>
@@ -100,11 +113,11 @@ describe('useSafeArea', () => {
     const { onEnter, onLeave, watch } = setup();
 
     // Just below the button, as when the pointer has only now left it.
-    moveTo(200, 122);
+    moveTo(200, 130);
     watch();
 
     // Straight down from the button to the panel.
-    for (let y = 122; y < 180; y += 6) {
+    for (let y = 130; y < 180; y += 6) {
       moveTo(200, y);
     }
 
@@ -115,7 +128,7 @@ describe('useSafeArea', () => {
   it('reports arriving on another element, once', () => {
     const { onEnter, onLeave, watch } = setup();
 
-    moveTo(200, 122);
+    moveTo(200, 130);
     watch();
     moveTo(200, 150);
     moveTo(200, 200);
@@ -139,7 +152,7 @@ describe('useSafeArea', () => {
   it('reports leaving when the pointer moves out to the side, once', () => {
     const { onEnter, onLeave, watch } = setup();
 
-    moveTo(200, 122);
+    moveTo(200, 130);
     watch();
     moveTo(120, 110);
     moveTo(60, 110);
@@ -151,7 +164,7 @@ describe('useSafeArea', () => {
   it('allows a diagonal path towards the far corner of the wider element', () => {
     const { onLeave, watch } = setup();
 
-    moveTo(200, 122);
+    moveTo(200, 130);
     watch();
 
     // From the button towards the left end of the panel.
