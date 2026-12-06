@@ -6,4 +6,5 @@
  *
  */
 
+export type { Point } from './geometry';
 export type { Percentage } from './percentage';
