@@ -1,5 +1,11 @@
 # @necto/dom
 
+## 1.15.1
+
+### Patch Changes
+
+- @necto/id@1.7.2
+
 ## 1.15.0
 
 ### Minor Changes

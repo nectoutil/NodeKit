@@ -1,5 +1,13 @@
 # @necto/id
 
+## 1.7.2
+
+### Patch Changes
+
+- Updated dependencies [91ab8eb]
+  - @necto/math@1.2.0
+  - @necto/crypto@1.0.5
+
 ## 1.7.1
 
 ### Patch Changes

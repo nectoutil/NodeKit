@@ -1,5 +1,11 @@
 # @necto/cookie
 
+## 1.1.7
+
+### Patch Changes
+
+- @necto/dom@1.15.1
+
 ## 1.1.6
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @necto/popper
 
+## 0.6.3
+
+### Patch Changes
+
+- Updated dependencies [91ab8eb]
+  - @necto/math@1.2.0
+  - @necto/dom@1.15.1
+
 ## 0.6.2
 
 ### Patch Changes

@@ -1,5 +1,19 @@
 # @necto-react/hooks
 
+## 3.1.0
+
+### Minor Changes
+
+- 91ab8eb: Added `useSafeArea`, which lets the pointer travel between separate elements without counting as having left them, such as from a button to the menu it opened. After `watch()` is called it follows the pointer and calls `onEnter` when it arrives on one of the elements, or `onLeave` when it moves out of the shape that spans them or out of the window.
+
+### Patch Changes
+
+- Updated dependencies [91ab8eb]
+  - @necto/math@1.2.0
+  - @necto/id@1.7.2
+  - @necto/dom@1.15.1
+  - @necto/cookie@1.1.7
+
 ## 3.0.0
 
 ### Major Changes
