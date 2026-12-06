@@ -108,6 +108,7 @@ export function useSingleSelection(options: UseSingleSelectionOptions = {}): Sel
         isFocusedRef.current = isFocused;
       },
       selectionMode: 'single',
+      disallowEmptySelection,
       firstSelectedKey: selectedKey,
       lastSelectedKey: selectedKey,
       selectedKeys: new Set<Key>(selectedKey == null ? [] : [selectedKey]),
@@ -120,6 +121,15 @@ export function useSingleSelection(options: UseSingleSelectionOptions = {}): Sel
       isDisabled: (key: Key): boolean => isDisabled || disabledSet.has(key),
       canSelectItem: (key: Key): boolean => !isDisabled && !disabledSet.has(key)
     }),
-    [clear, select, toggle, isDisabled, selectedKey, disabledSet, setFocusedKey]
+    [
+      clear,
+      select,
+      toggle,
+      isDisabled,
+      selectedKey,
+      disabledSet,
+      setFocusedKey,
+      disallowEmptySelection
+    ]
   );
 }

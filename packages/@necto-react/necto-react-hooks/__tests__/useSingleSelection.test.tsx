@@ -117,6 +117,14 @@ describe('useSingleSelection', () => {
       expect([...result.current.selectedKeys]).toEqual(['b']);
     });
 
+    it('carries disallowEmptySelection on the manager, for whoever navigates the collection', () => {
+      const allowed = renderHook(() => useSingleSelection());
+      const disallowed = renderHook(() => useSingleSelection({ disallowEmptySelection: true }));
+
+      expect(allowed.result.current.disallowEmptySelection).toBe(false);
+      expect(disallowed.result.current.disallowEmptySelection).toBe(true);
+    });
+
     it('select all does nothing', () => {
       const onSelectionChange = vi.fn();
       const { result } = renderHook(() =>

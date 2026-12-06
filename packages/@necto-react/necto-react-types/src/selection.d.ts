@@ -28,6 +28,11 @@ export interface SelectionManager {
   readonly selectedKeys: Set<string | number>;
   /** The selection mode. */
   readonly selectionMode: SelectionMode;
+  /**
+   * Whether the selection can never be empty. Code that would clear it, such
+   * as the Escape key in a collection, reads this to know not to try.
+   */
+  readonly disallowEmptySelection?: boolean;
   /** Replace selection with a single key. */
   replaceSelection(key: string | number): void;
   /** Extend selection to include a key. */

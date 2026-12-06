@@ -15,7 +15,8 @@ import {
 } from '@necto-react/hooks';
 
 import type { ReactElement, ReactNode } from 'react';
-import type { KeyboardDelegate, UseDOMKeyboardDelegateOptions } from '@necto-react/hooks';
+import type { KeyboardDelegate } from '@necto/types';
+import type { UseDOMKeyboardDelegateOptions } from '@necto-react/hooks';
 
 // Renders the items and hands the delegate for them back to the test.
 function setup(
@@ -350,9 +351,21 @@ describe('useDOMKeyboardDelegate', () => {
   });
 
   describe('with useSingleSelection and useCollectionNavigation', () => {
-    function Segmented({ disabledKeys }: { disabledKeys?: string[] }): ReactElement {
+    function Segmented({
+      disabledKeys,
+      mustSelect,
+      navigationMustSelect
+    }: {
+      disabledKeys?: string[];
+      mustSelect?: boolean;
+      navigationMustSelect?: boolean;
+    }): ReactElement {
       const ref = useRef<HTMLDivElement>(null);
-      const selectionManager = useSingleSelection({ defaultSelectedKey: 'day', disabledKeys });
+      const selectionManager = useSingleSelection({
+        defaultSelectedKey: 'day',
+        disabledKeys,
+        disallowEmptySelection: mustSelect
+      });
       const keyboardDelegate = useDOMKeyboardDelegate(ref);
 
       const { collectionProps } = useCollectionNavigation({
@@ -362,7 +375,8 @@ describe('useDOMKeyboardDelegate', () => {
         selectOnFocus: true,
         shouldFocusWrap: true,
         disallowTypeAhead: true,
-        orientation: 'horizontal'
+        orientation: 'horizontal',
+        disallowEmptySelection: navigationMustSelect
       });
 
       return (
@@ -425,6 +439,36 @@ describe('useDOMKeyboardDelegate', () => {
 
       press('Home');
       expect(checked()).toEqual(['day']);
+    });
+
+    it('Escape clears the selection when an empty selection is allowed', () => {
+      render(<Segmented />);
+      screen.getByText('day').focus();
+
+      const wasNotCancelled = press('Escape');
+
+      expect(checked()).toEqual([]);
+      expect(wasNotCancelled).toBe(false);
+    });
+
+    it('Escape is left alone when the selection manager disallows an empty selection', () => {
+      render(<Segmented mustSelect />);
+      screen.getByText('day').focus();
+
+      const wasNotCancelled = press('Escape');
+
+      expect(checked()).toEqual(['day']);
+      expect(wasNotCancelled).toBe(true);
+    });
+
+    it('the option on useCollectionNavigation overrides the selection manager', () => {
+      render(<Segmented navigationMustSelect />);
+      screen.getByText('day').focus();
+
+      const wasNotCancelled = press('Escape');
+
+      expect(checked()).toEqual(['day']);
+      expect(wasNotCancelled).toBe(true);
     });
 
     it('skips a disabled item', () => {

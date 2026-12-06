@@ -25,7 +25,8 @@ export interface UseSingleSelectionOptions {
 
   /**
    * Whether one item must always stay selected. When true, toggling the
-   * selected item and clearing the selection do nothing.
+   * selected item and clearing the selection do nothing. The returned manager
+   * carries this, so `useCollectionNavigation` follows it without being told.
    * @default false
    */
   disallowEmptySelection?: boolean;

@@ -20,6 +20,7 @@ export * from './useGlobalListeners';
 export * from './useHover';
 export * from './useHoverGroup';
 export * from './useId';
+export * from './useMount';
 export * from './useUnmount';
 export * from './useKeyboard';
 export * from './useMounted';
