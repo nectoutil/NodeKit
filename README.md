@@ -18,7 +18,7 @@
   </a>
 </div>
 
-## Repo Acrivity
+## Repo Activity
 
 ![Alt](https://repobeats.axiom.co/api/embed/2926f7e56364f27618deadbe756869b15b1fc49f.svg "Repobeats analytics image")
 
