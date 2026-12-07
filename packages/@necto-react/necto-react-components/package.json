@@ -1,6 +1,6 @@
 {
   "name": "@necto-react/components",
-  "version": "3.8.5",
+  "version": "3.8.6",
   "type": "module",
   "description": "Necto's standard library for providing utility components for React applications.",
   "scripts": {
