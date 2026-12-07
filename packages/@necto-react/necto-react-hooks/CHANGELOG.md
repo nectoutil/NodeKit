@@ -1,5 +1,11 @@
 # @necto-react/hooks
 
+## 3.2.0
+
+### Minor Changes
+
+- 3038c46: Export `useDocumentTitle` from the package entry point.
+
 ## 3.1.0
 
 ### Minor Changes
