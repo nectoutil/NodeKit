@@ -9,6 +9,7 @@
 export * from './useContextProps';
 export * from './useLocalStorage';
 export * from './useEventCallback';
+export * from './useDocumentTitle';
 export * from './useElementVisibility';
 export * from './useFocus';
 export * from './useFocusable';
