@@ -23,18 +23,9 @@ export function parseUrl(url: string, base?: string): ParsedUrl | null {
       searchParams[key] = value;
     });
 
-    return {
-      href: parsed.href,
-      protocol: parsed.protocol,
-      host: parsed.host,
-      hostname: parsed.hostname,
-      port: parsed.port,
-      pathname: parsed.pathname,
-      search: parsed.search,
-      hash: parsed.hash,
-      origin: parsed.origin,
-      searchParams
-    };
+    const { href, protocol, host, hostname, port, pathname, search, hash, origin } = parsed;
+
+    return { href, protocol, host, hostname, port, pathname, search, hash, origin, searchParams };
   } catch {
     return null;
   }
