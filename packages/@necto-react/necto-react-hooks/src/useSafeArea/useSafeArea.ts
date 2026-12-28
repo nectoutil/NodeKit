@@ -7,10 +7,10 @@
 
 'use client';
 
-import { nodeContains } from '@necto/dom';
 import { mergeDefaults } from '@necto/mergers';
-import { useMemo, useRef, useEffect } from 'react';
+import { nodeContains, getOwnerWindow } from '@necto/dom';
 import { convexHull, isPointInPolygon } from '@necto/math';
+import { useMemo, useRef, useState, useEffect } from 'react';
 
 import { useEventCallback } from '../useEventCallback';
 import { useEventListener } from '../useEventListener';
@@ -46,6 +46,13 @@ export function useSafeArea(options: UseSafeAreaOptions): UseSafeAreaReturn {
   } | null>(null);
 
   const isWatching: RefObject<boolean> = useRef<boolean>(false);
+
+  const [ownerWindow, setOwnerWindow] = useState<Window | null>(null);
+
+  const trackedWindow: RefObject<Window | null> = useMemo(
+    (): RefObject<Window | null> => ({ current: ownerWindow }),
+    [ownerWindow]
+  );
 
   const stop = useEventCallback((): void => {
     isWatching.current = false;
@@ -103,6 +110,16 @@ export function useSafeArea(options: UseSafeAreaOptions): UseSafeAreaReturn {
   });
 
   const watch = useEventCallback((): void => {
+    const element: Element | undefined = getElements().find(
+      (candidate: Element | null | undefined): candidate is Element => candidate != null
+    );
+
+    const win: Window | null = element ? getOwnerWindow(element) : null;
+
+    if (win && win !== ownerWindow) {
+      setOwnerWindow(win);
+    }
+
     isWatching.current = true;
     check();
   });
@@ -122,7 +139,7 @@ export function useSafeArea(options: UseSafeAreaOptions): UseSafeAreaReturn {
 
       check();
     },
-    undefined,
+    trackedWindow,
     listenerOptions
   );
 
@@ -133,7 +150,7 @@ export function useSafeArea(options: UseSafeAreaOptions): UseSafeAreaReturn {
         leave();
       }
     },
-    undefined,
+    trackedWindow,
     listenerOptions
   );
 
