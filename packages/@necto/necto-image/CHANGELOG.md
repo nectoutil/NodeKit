@@ -1,5 +1,12 @@
 # @necto/image
 
+## 1.0.31
+
+### Patch Changes
+
+- Updated dependencies [5785b3d]
+  - @necto/url@1.1.0
+
 ## 1.0.30
 
 ### Patch Changes
