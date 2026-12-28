@@ -9,7 +9,7 @@
 
 import { isTest } from 'std-env';
 import { useGlobalListeners } from '@necto-react/hooks';
-import { getOwnerDocument, nodeContains } from '@necto/dom';
+import { isNode, getOwnerDocument, nodeContains } from '@necto/dom';
 import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 
 import type { FocusableElement } from '@necto/types';
@@ -169,7 +169,9 @@ export function useHover(props: UseHoverProps = {}): UseHoverReturn {
       }
 
       const hoverDoc: Document = getOwnerDocument(
-        event.target instanceof Element ? event.target : null
+        isNode(event.target) && event.target.nodeType === Node.ELEMENT_NODE
+          ? (event.target as Element)
+          : null
       );
 
       if (hoverDoc) {
@@ -231,7 +233,7 @@ export function useHover(props: UseHoverProps = {}): UseHoverReturn {
       hoverAttrs.onPointerLeave = (event: PointerEvent<Element>) => {
         if (
           !isDisabled &&
-          event.currentTarget instanceof Element &&
+          isNode(event.currentTarget) &&
           event.currentTarget.contains(event.target as Node)
         ) {
           triggerHoverEnd(event as unknown as PointerEvent, event.pointerType);

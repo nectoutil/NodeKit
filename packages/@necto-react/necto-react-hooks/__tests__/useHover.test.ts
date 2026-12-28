@@ -16,6 +16,28 @@ if (typeof window !== 'undefined' && typeof window.PointerEvent === 'undefined')
   } as any;
 }
 
+async function createFrame(): Promise<{
+  win: Window & typeof globalThis;
+  doc: Document;
+  remove: () => void;
+}> {
+  const iframe = document.createElement('iframe');
+  iframe.srcdoc = '<!DOCTYPE html><html><body></body></html>';
+  iframe.style.cssText =
+    'position: fixed; left: 0; top: 0; width: 400px; height: 400px; border: 0;';
+
+  await new Promise<void>((resolve) => {
+    iframe.addEventListener('load', () => resolve(), { once: true });
+    document.body.appendChild(iframe);
+  });
+
+  return {
+    win: iframe.contentWindow as Window & typeof globalThis,
+    doc: iframe.contentDocument as Document,
+    remove: () => iframe.remove()
+  };
+}
+
 describe('useHover', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -227,5 +249,35 @@ describe('useHover', () => {
 
     expect(onHoverEnd).toHaveBeenCalledTimes(1);
     expect(result.current.isHovered).toBe(false);
+  });
+
+  it('should end hover when the pointer leaves an element inside an iframe', async () => {
+    vi.useRealTimers();
+    const frame = await createFrame();
+    vi.useFakeTimers();
+
+    const onHoverEnd = vi.fn();
+    const element = frame.doc.body.appendChild(frame.doc.createElement('div'));
+    const { result } = renderHook(() => useHover({ onHoverEnd }));
+
+    act(() => {
+      result.current.hoverProps.onPointerEnter?.({
+        pointerType: 'mouse',
+        currentTarget: element,
+        target: element
+      } as any);
+      result.current.hoverProps.onPointerLeave?.({
+        pointerType: 'mouse',
+        currentTarget: element,
+        target: element
+      } as any);
+    });
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+
+    expect(onHoverEnd).toHaveBeenCalledTimes(1);
+    expect(result.current.isHovered).toBe(false);
+    frame.remove();
   });
 });

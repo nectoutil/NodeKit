@@ -5,36 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { getOwnerWindow, disableTextSelection, restoreTextSelection } from '@necto/dom';
+import { isNode, getOwnerWindow, disableTextSelection, restoreTextSelection } from '@necto/dom';
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { useStyleInjection } from '../useStyleInjection';
 
 import type { PointerType, PressEvent } from '@necto/types';
 import type { UsePressProps, UsePressReturn } from './usePress.types';
-
-/**
- * Creates a standardized PressEvent object from a native event.
- *
- * @param {string} type - The type of press event (e.g., "pressstart", "pressend", "press").
- * @param {PointerType} pointerType - The type of pointer device that triggered the event (e.g., "mouse", "touch", "keyboard").
- * @param {any} event - The original event object (MouseEvent, TouchEvent, or KeyboardEvent).
- * @returns {PressEvent} A normalized PressEvent containing event metadata and modifier keys.
- */
-function createPressEvent(
-  type: string,
-  pointerType: PointerType,
-  event: MouseEvent | TouchEvent | KeyboardEvent
-): PressEvent {
-  return {
-    type,
-    pointerType,
-    target: (event.currentTarget ?? event.target) as EventTarget,
-    shiftKey: event.shiftKey,
-    ctrlKey: event.ctrlKey,
-    metaKey: event.metaKey,
-    altKey: event.altKey
-  };
-}
 
 /**
  * Provides press (mouse, touch, keyboard) interaction logic for UI components.
@@ -76,6 +52,8 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
   const ignoreEmulatedMouseEvents = useRef(false);
   const target = useRef<EventTarget | null>(null);
   const pressStarted = useRef(false);
+  // The window the release listeners were added to, which is the pressed element's own (an iframe's, inside one)
+  const listenerWindow = useRef<Window | null>(null);
 
   // Helper to update pressed state and call onPressChange
   const setIsPressed = useCallback(
@@ -94,16 +72,13 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
       if (!pressStarted.current) return;
 
       const isPressedOver =
-        target.current &&
-        target.current instanceof Node &&
-        e.target instanceof Node &&
-        target.current.contains(e.target);
+        isNode(target.current) && isNode(e.target) && target.current.contains(e.target);
 
       pressStarted.current = false;
       setIsPressed(false);
 
       // Restore text selection
-      if (!allowTextSelectionOnPress && target.current instanceof HTMLElement) {
+      if (!allowTextSelectionOnPress && isHTMLElement(target.current)) {
         restoreTextSelection(target.current);
       }
 
@@ -148,7 +123,8 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
       const evt = createPressEvent('pressstart', 'mouse', e);
       onPressStart?.(evt);
 
-      window.addEventListener('mouseup', onMouseUpWin, { once: true });
+      listenerWindow.current = getOwnerWindow(e.currentTarget as Element);
+      listenerWindow.current.addEventListener('mouseup', onMouseUpWin, { once: true });
     },
     [
       isDisabled,
@@ -169,7 +145,7 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
       setIsPressed(false);
 
       // Restore text selection
-      if (!allowTextSelectionOnPress && e.currentTarget instanceof HTMLElement) {
+      if (!allowTextSelectionOnPress && isHTMLElement(e.currentTarget)) {
         restoreTextSelection(e.currentTarget);
       }
 
@@ -177,7 +153,7 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
       onPressEnd?.(evt);
       onPressUp?.(evt);
 
-      if (e.currentTarget instanceof Node && e.currentTarget.contains(e.target as Node)) {
+      if (isNode(e.currentTarget) && e.currentTarget.contains(e.target as Node)) {
         onPress?.(createPressEvent('press', 'mouse', e));
       }
     },
@@ -191,7 +167,7 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
         setIsPressed(false);
         onPressEnd?.(createPressEvent('pressend', 'mouse', e));
         // Restore text selection if needed
-        if (!allowTextSelectionOnPress && e.currentTarget instanceof HTMLElement) {
+        if (!allowTextSelectionOnPress && isHTMLElement(e.currentTarget)) {
           restoreTextSelection(e.currentTarget);
         }
       }
@@ -219,7 +195,7 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
       setIsPressed(false);
 
       // Restore text selection
-      if (!allowTextSelectionOnPress && target.current instanceof HTMLElement) {
+      if (!allowTextSelectionOnPress && isHTMLElement(target.current)) {
         restoreTextSelection(target.current);
       }
 
@@ -243,7 +219,7 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
       setIsPressed(false);
 
       // Restore text selection
-      if (!allowTextSelectionOnPress && target.current instanceof HTMLElement) {
+      if (!allowTextSelectionOnPress && isHTMLElement(target.current)) {
         restoreTextSelection(target.current);
       }
 
@@ -279,8 +255,9 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
 
       onPressStart?.(createPressEvent('pressstart', 'touch', e));
 
-      window.addEventListener('touchend', onTouchEndWin, { once: true });
-      window.addEventListener('touchcancel', onTouchCancelWin, {
+      listenerWindow.current = getOwnerWindow(e.currentTarget as Element);
+      listenerWindow.current.addEventListener('touchend', onTouchEndWin, { once: true });
+      listenerWindow.current.addEventListener('touchcancel', onTouchCancelWin, {
         once: true
       });
     },
@@ -303,7 +280,7 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
       setIsPressed(false);
 
       // Restore text selection
-      if (!allowTextSelectionOnPress && e.currentTarget instanceof HTMLElement) {
+      if (!allowTextSelectionOnPress && isHTMLElement(e.currentTarget)) {
         restoreTextSelection(e.currentTarget);
       }
 
@@ -311,7 +288,7 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
       onPressEnd?.(evt);
       onPressUp?.(evt);
 
-      if (e.currentTarget instanceof Node && e.currentTarget.contains(e.target as Node)) {
+      if (isNode(e.currentTarget) && e.currentTarget.contains(e.target as Node)) {
         onPress?.(createPressEvent('press', 'touch', e));
       }
     },
@@ -386,9 +363,12 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
 
   useEffect(() => {
     return () => {
-      window.removeEventListener('mouseup', onMouseUpWin);
-      window.removeEventListener('touchend', onTouchEndWin);
-      window.removeEventListener('touchcancel', onTouchCancelWin);
+      const win: Window | null =
+        listenerWindow.current ?? (typeof window !== 'undefined' ? window : null);
+
+      win?.removeEventListener('mouseup', onMouseUpWin);
+      win?.removeEventListener('touchend', onTouchEndWin);
+      win?.removeEventListener('touchcancel', onTouchCancelWin);
     };
   }, [onMouseUpWin, onTouchEndWin, onTouchCancelWin]);
 
@@ -425,15 +405,55 @@ export function usePress(props: UsePressProps = {}): UsePressReturn {
       return;
     }
 
-    const element = domRef?.current;
+    const element: HTMLElement | undefined = domRef?.current;
     const ownerWin = element ? getOwnerWindow(element) : undefined;
+
     if (element && ownerWin && element instanceof ownerWin.Element) {
       const style = ownerWin.getComputedStyle(element);
+
       if (style.touchAction === 'auto') {
         (element as HTMLElement).style.touchAction = 'pan-x pan-y pinch-zoom';
       }
     }
   }, [domRef, styleInjection]);
 
-  return { pressProps, isPressed };
+  return {
+    isPressed,
+    pressProps
+  };
+}
+
+/**
+ * Checks whether a value is an HTML element from any window, including iframes, where a plain
+ * `instanceof HTMLElement` fails because each window has its own `HTMLElement`.
+ *
+ * @param {unknown} value - The value to check, usually an event target.
+ * @returns {boolean} Whether the value is an HTML element.
+ */
+function isHTMLElement(value: unknown): value is HTMLElement {
+  return isNode(value) && value instanceof getOwnerWindow(value as Element).HTMLElement;
+}
+
+/**
+ * Creates a standardized PressEvent object from a native event.
+ *
+ * @param {string} type - The type of press event (e.g., "pressstart", "pressend", "press").
+ * @param {PointerType} pointerType - The type of pointer device that triggered the event (e.g., "mouse", "touch", "keyboard").
+ * @param {any} event - The original event object (MouseEvent, TouchEvent, or KeyboardEvent).
+ * @returns {PressEvent} A normalized PressEvent containing event metadata and modifier keys.
+ */
+function createPressEvent(
+  type: string,
+  pointerType: PointerType,
+  event: MouseEvent | TouchEvent | KeyboardEvent
+): PressEvent {
+  return {
+    type,
+    pointerType,
+    target: (event.currentTarget ?? event.target) as EventTarget,
+    shiftKey: event.shiftKey,
+    ctrlKey: event.ctrlKey,
+    metaKey: event.metaKey,
+    altKey: event.altKey
+  };
 }

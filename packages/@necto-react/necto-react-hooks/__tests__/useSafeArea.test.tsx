@@ -94,6 +94,30 @@ const setup = (props: FixtureProps = {}) => {
   return { onEnter, onLeave, view, watch: () => act(() => area.watch()), stop: () => area.stop() };
 };
 
+// An iframe with its own window and document, like an embedded preview. Elements inside it come
+// from that window, so a plain `instanceof Node` against the test page's window is false for them.
+async function createFrame(): Promise<{
+  win: Window & typeof globalThis;
+  doc: Document;
+  remove: () => void;
+}> {
+  const iframe = document.createElement('iframe');
+  iframe.srcdoc = '<!DOCTYPE html><html><body></body></html>';
+  iframe.style.cssText =
+    'position: fixed; left: 0; top: 0; width: 400px; height: 400px; border: 0;';
+
+  await new Promise<void>((resolve) => {
+    iframe.addEventListener('load', () => resolve(), { once: true });
+    document.body.appendChild(iframe);
+  });
+
+  return {
+    win: iframe.contentWindow as Window & typeof globalThis,
+    doc: iframe.contentDocument as Document,
+    remove: () => iframe.remove()
+  };
+}
+
 describe('useSafeArea', () => {
   afterEach(() => {
     cleanup();
@@ -311,5 +335,31 @@ describe('useSafeArea', () => {
 
     expect(area.watch).toBe(first.watch);
     expect(area.stop).toBe(first.stop);
+  });
+
+  it('tracks the pointer in the window of the elements it watches, such as an iframe', async () => {
+    const frame = await createFrame();
+    const container = frame.doc.body.appendChild(frame.doc.createElement('div'));
+    let area!: UseSafeAreaReturn;
+    const onLeave = vi.fn();
+
+    render(<Fixture onLeave={onLeave} onRender={(value) => (area = value)} />, { container });
+
+    // Moves the pointer to a place inside the iframe, over whatever is there.
+    const moveInFrame = (x: number, y: number): void => {
+      fireEvent.pointerMove(frame.doc.elementFromPoint(x, y) ?? frame.doc.body, {
+        clientX: x,
+        clientY: y
+      });
+    };
+
+    moveInFrame(200, 130);
+    act(() => area.watch());
+
+    // Far to the side, well outside the button, the panel and the space between them.
+    moveInFrame(10, 300);
+
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    frame.remove();
   });
 });

@@ -50,6 +50,30 @@ function touchEvent(overrides: Record<string, any> = {}) {
   } as any;
 }
 
+// An iframe with its own window and document, like an embedded preview. Elements inside it come
+// from that window, so a plain `instanceof Node` against the test page's window is false for them.
+async function createFrame(): Promise<{
+  win: Window & typeof globalThis;
+  doc: Document;
+  remove: () => void;
+}> {
+  const iframe = document.createElement('iframe');
+  iframe.srcdoc = '<!DOCTYPE html><html><body></body></html>';
+  iframe.style.cssText =
+    'position: fixed; left: 0; top: 0; width: 400px; height: 400px; border: 0;';
+
+  await new Promise<void>((resolve) => {
+    iframe.addEventListener('load', () => resolve(), { once: true });
+    document.body.appendChild(iframe);
+  });
+
+  return {
+    win: iframe.contentWindow as Window & typeof globalThis,
+    doc: iframe.contentDocument as Document,
+    remove: () => iframe.remove()
+  };
+}
+
 describe('usePress', () => {
   afterEach(cleanup);
 
@@ -493,5 +517,30 @@ describe('usePress', () => {
     });
     expect(onClick).toHaveBeenCalled();
     vi.useRealTimers();
+  });
+
+  // ── inside an iframe ───────────────────────────────────────────────────────
+  describe('inside an iframe', () => {
+    it('fires onPress for a click on an element in the iframe', async () => {
+      const frame = await createFrame();
+      const onPress = vi.fn();
+      const element = frame.doc.body.appendChild(frame.doc.createElement('div'));
+      const { result } = renderHook(() => usePress({ onPress }));
+
+      act(() => {
+        (result.current.pressProps as any).onMouseDown(
+          mouseEvent({ currentTarget: element, target: element })
+        );
+      });
+
+      act(() => {
+        (result.current.pressProps as any).onMouseUp(
+          mouseEvent({ currentTarget: element, target: element })
+        );
+      });
+
+      expect(onPress).toHaveBeenCalledTimes(1);
+      frame.remove();
+    });
   });
 });
